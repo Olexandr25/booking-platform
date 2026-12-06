@@ -4,7 +4,7 @@ import * as schema from "./schema";
 
 /**
  * Lazy client factory. Call from server-only code with DATABASE_URL set.
- * Scaffold stub — wire connection pooling (Neon) when implementing APIs.
+ * Use the pooled Neon URL for app traffic (`prepare: false` for PgBouncer).
  */
 export function createDb(connectionString = process.env.DATABASE_URL) {
   if (!connectionString) {

@@ -114,7 +114,8 @@ Seed creates slug `demo-salon` with trial subscription (18 days), services, staf
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `DATABASE_URL` | for Postgres | Neon/local Postgres URL; omit for memory-mock |
+| `DATABASE_URL` | for Postgres | Neon pooled / local Postgres URL; omit for memory-mock |
+| `DATABASE_URL_UNPOOLED` | for migrate | Neon direct URL (`neon deploy` / `neon env pull`); optional if `DATABASE_URL` is already direct |
 | `DEMO_COMPANY_ID` | optional | Company context until auth exists |
 | `AUTH_SECRET` | for auth | Long random secret for HMAC session cookies |
 | `AUTH_URL` / `NEXT_PUBLIC_APP_URL` | recommended | App origin |
@@ -159,9 +160,9 @@ If subscription status is `suspended` or `access_denied`, **new bookings are blo
 
 Short version — **you** must click these (no agent Neon/Vercel tokens):
 
-1. **Neon** → create free project (EU preferred) → copy pooled `DATABASE_URL`.
+1. **Neon** → create/link project (EU preferred). Prefer `neon deploy` (writes gitignored root `.env.local` with pooled + unpooled URLs) or paste `DATABASE_URL` / `DATABASE_URL_UNPOOLED` manually.
 2. **Vercel** → import GitHub repo → set **Root Directory** to `apps/web` → install/build from `apps/web/vercel.json` (`cd ../.. && pnpm install` / `cd ../.. && pnpm --filter @booking/web build`).
-3. Set env: `DATABASE_URL`, `AUTH_SECRET` (`openssl rand -hex 32`), `AUTH_URL` / `NEXT_PUBLIC_APP_URL`, optional `CRON_SECRET`, optional Resend.
+3. Set env: `DATABASE_URL` (pooled), `AUTH_SECRET` (`openssl rand -hex 32`), `AUTH_URL` / `NEXT_PUBLIC_APP_URL`, optional `CRON_SECRET`, optional Resend.
 4. Locally: `pnpm db:migrate` (or `pnpm db:push`) then `pnpm db:seed`.
 5. Deploy → check `/api/health`, `/book/demo-salon`, `/app`, `/platform`.
 

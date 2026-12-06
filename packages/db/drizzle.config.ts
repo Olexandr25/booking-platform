@@ -3,7 +3,10 @@ import { loadDbEnv } from "./src/load-env";
 
 loadDbEnv();
 
-const url = process.env.DATABASE_URL;
+// Migrations need the direct (unpooled) Neon URL; fall back for local Postgres.
+const url =
+  process.env.DATABASE_URL_UNPOOLED?.trim() ||
+  process.env.DATABASE_URL?.trim();
 
 export default defineConfig({
   schema: "./src/schema/index.ts",

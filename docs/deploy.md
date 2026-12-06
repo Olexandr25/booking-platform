@@ -8,10 +8,20 @@ Zero paid infra. Use **Neon free** + **Vercel Hobby** only. Do **not** paste sec
 
 ### A. Neon Postgres (free)
 
+**Preferred (CLI):** with the Neon CLI authenticated and this repo linked (see root `neon.ts` / `.neon`):
+
+```bash
+neon deploy          # applies neon.ts + writes root .env.local (gitignored)
+# or: neon env pull  # env only
+```
+
+That sets pooled `DATABASE_URL` (app) and `DATABASE_URL_UNPOOLED` (Drizzle migrate/push). Never commit `.env.local`.
+
+**Manual:** 
+
 1. Open [neon.tech](https://neon.tech) → sign up / sign in (GitHub OK).
 2. **Create project** → prefer an **EU** region for EU/UA users.
-3. **Connection details** → copy the **pooled** connection string.
-4. Save it as `DATABASE_URL` (must include `?sslmode=require` or Neon’s SSL params). Keep the DB empty; schema comes from this repo.
+3. **Connection details** → copy the **pooled** connection string as `DATABASE_URL`, and the **direct** string as `DATABASE_URL_UNPOOLED` (must include `?sslmode=require` or Neon’s SSL params). Keep the DB empty; schema comes from this repo.
 
 ### B. Link GitHub → Vercel (Hobby)
 
@@ -31,6 +41,7 @@ Set for **Production** (and Preview if you use PR previews). Generate secrets yo
 | Name | Required | How to get it |
 |------|----------|---------------|
 | `DATABASE_URL` | yes (for real data) | Neon pooled URL |
+| `DATABASE_URL_UNPOOLED` | recommended | Neon direct URL (migrations); optional on Vercel if you only run migrate locally |
 | `AUTH_SECRET` | yes (for auth) | `openssl rand -hex 32` locally |
 | `AUTH_URL` | recommended | `https://YOUR_PROJECT.vercel.app` |
 | `NEXT_PUBLIC_APP_URL` | recommended | same as `AUTH_URL` |
