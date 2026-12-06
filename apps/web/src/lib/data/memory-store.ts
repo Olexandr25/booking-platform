@@ -1,5 +1,5 @@
 import { DEMO, DEMO_SLUG } from "./demo-ids";
-import type { CompanyBundle } from "./types";
+import type { CompanyBundle, InvitationRecord } from "./types";
 
 function isoDaysFromNow(days: number): string {
   const d = new Date();
@@ -7,7 +7,7 @@ function isoDaysFromNow(days: number): string {
   return d.toISOString();
 }
 
-function createDemoBundle(): CompanyBundle {
+export function createDemoBundle(): CompanyBundle {
   const now = new Date().toISOString();
   return {
     company: {
@@ -170,22 +170,65 @@ function createDemoBundle(): CompanyBundle {
   };
 }
 
+export type MemoryRegistry = {
+  companiesById: Record<string, CompanyBundle>;
+  invitations: InvitationRecord[];
+};
+
 declare global {
   // eslint-disable-next-line no-var
-  var __bookingMemoryStore: CompanyBundle | undefined;
+  var __bookingMemoryRegistry: MemoryRegistry | undefined;
 }
 
-/** Process-local demo store used when DATABASE_URL is absent. */
-export function getMemoryStore(): CompanyBundle {
-  if (!globalThis.__bookingMemoryStore) {
-    globalThis.__bookingMemoryStore = createDemoBundle();
+function createRegistry(): MemoryRegistry {
+  const demo = createDemoBundle();
+  return {
+    companiesById: { [demo.company.id]: demo },
+    invitations: [],
+  };
+}
+
+export function getMemoryRegistry(): MemoryRegistry {
+  if (!globalThis.__bookingMemoryRegistry) {
+    globalThis.__bookingMemoryRegistry = createRegistry();
   }
-  return globalThis.__bookingMemoryStore;
+  return globalThis.__bookingMemoryRegistry;
+}
+
+/** Active company context for /app APIs (demo by default). */
+export function getMemoryStore(): CompanyBundle {
+  const registry = getMemoryRegistry();
+  const id = process.env.DEMO_COMPANY_ID ?? DEMO.companyId;
+  const bundle = registry.companiesById[id];
+  if (!bundle) {
+    throw new Error(`memory-mock company not found: ${id}`);
+  }
+  return bundle;
+}
+
+export function getMemoryBundleBySlug(slug: string): CompanyBundle | null {
+  const registry = getMemoryRegistry();
+  return (
+    Object.values(registry.companiesById).find((b) => b.company.slug === slug) ??
+    null
+  );
+}
+
+export function getMemoryBundleById(id: string): CompanyBundle | null {
+  return getMemoryRegistry().companiesById[id] ?? null;
+}
+
+export function upsertMemoryBundle(bundle: CompanyBundle): void {
+  getMemoryRegistry().companiesById[bundle.company.id] = bundle;
+}
+
+export function listMemoryBundles(): CompanyBundle[] {
+  return Object.values(getMemoryRegistry().companiesById);
 }
 
 export function resetMemoryStore(): CompanyBundle {
-  globalThis.__bookingMemoryStore = createDemoBundle();
-  return globalThis.__bookingMemoryStore;
+  globalThis.__bookingMemoryRegistry = createRegistry();
+  return getMemoryStore();
 }
 
 export function cloneBundle(bundle: CompanyBundle): CompanyBundle {

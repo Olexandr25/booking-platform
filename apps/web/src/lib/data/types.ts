@@ -149,3 +149,29 @@ export type SlotOffer = {
   staffId: string;
   staffDisplayName: string;
 };
+
+export type InvitationRecord = {
+  id: string;
+  email: string;
+  role:
+    | "platform_owner"
+    | "platform_admin"
+    | "company_owner"
+    | "company_admin"
+    | "staff"
+    | "client";
+  companyId: string | null;
+  tokenHash: string;
+  expiresAt: string;
+  acceptedAt: string | null;
+  createdAt: string;
+};
+
+/** Platform list row (desktop console). */
+export type PlatformCompanyRow = {
+  company: CompanyRecord;
+  location: LocationRecord | null;
+  subscription: SubscriptionRecord;
+  acceptsNewBookings: boolean;
+  bookingBlockMessage: string | null;
+};

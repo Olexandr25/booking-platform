@@ -1,0 +1,202 @@
+.layout {
+  display: grid;
+  gap: 1.25rem;
+}
+
+@media (min-width: 960px) {
+  .layoutSplit {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(20rem, 0.9fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-end;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 10rem;
+}
+
+.fieldGrow {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 10rem;
+  flex: 1 1 14rem;
+}
+
+.field label,
+.fieldGrow label {
+  font-size: 0.85rem;
+  color: var(--bp-color-ink-muted);
+}
+
+.field input,
+.field select,
+.field textarea,
+.fieldGrow input,
+.fieldGrow select,
+.fieldGrow textarea {
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--bp-color-line);
+  border-radius: var(--bp-radius-sm);
+  background: var(--bp-color-paper-elevated);
+  font: inherit;
+  color: var(--bp-color-ink);
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--bp-color-line);
+  border-radius: var(--bp-radius-md);
+  background: var(--bp-color-paper-elevated);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 0.75rem 0.85rem;
+  border-bottom: 1px solid var(--bp-color-line);
+  vertical-align: top;
+}
+
+.table th {
+  font-size: 0.8rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--bp-color-ink-muted);
+  background: color-mix(in srgb, var(--bp-color-paper) 70%, white);
+}
+
+.table tr:last-child td {
+  border-bottom: none;
+}
+
+.linkish {
+  appearance: none;
+  border: none;
+  background: none;
+  color: var(--bp-color-accent);
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.45rem;
+  border-radius: var(--bp-radius-sm);
+  border: 1px solid var(--bp-color-line);
+  font-size: 0.8rem;
+}
+
+.badgeTrial {
+  background: #eef6ff;
+  border-color: #c7dbf5;
+}
+
+.badgeActive {
+  background: var(--bp-color-accent-soft);
+  border-color: #b7ddd4;
+}
+
+.badgeSuspended {
+  background: #fff4e5;
+  border-color: #f0d7a8;
+  color: var(--bp-color-warn);
+}
+
+.badgeDenied {
+  background: #fdecec;
+  border-color: #e2b4b4;
+  color: var(--bp-color-danger);
+}
+
+.panel {
+  border: 1px solid var(--bp-color-line);
+  border-radius: var(--bp-radius-md);
+  background: var(--bp-color-paper-elevated);
+  padding: 1rem;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.panel h2,
+.panel h3 {
+  margin: 0;
+  font-family: var(--bp-font-display);
+  font-weight: 560;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.button,
+.buttonSecondary,
+.buttonDanger {
+  appearance: none;
+  border-radius: var(--bp-radius-sm);
+  padding: 0.55rem 0.85rem;
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.button {
+  background: var(--bp-color-accent);
+  color: white;
+}
+
+.buttonSecondary {
+  background: var(--bp-color-paper);
+  border-color: var(--bp-color-line);
+  color: var(--bp-color-ink);
+}
+
+.buttonDanger {
+  background: transparent;
+  border-color: #e2b4b4;
+  color: var(--bp-color-danger);
+}
+
+.muted {
+  color: var(--bp-color-ink-muted);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.status {
+  color: var(--bp-color-accent);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.error {
+  color: var(--bp-color-danger);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.callout {
+  border-left: 3px solid var(--bp-color-accent);
+  padding: 0.55rem 0.75rem;
+  background: color-mix(in srgb, var(--bp-color-accent-soft) 55%, white);
+  font-size: 0.9rem;
+}

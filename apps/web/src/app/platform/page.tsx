@@ -1,9 +1,18 @@
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { SurfaceShell } from "@booking/ui";
+import { DataModeBanner } from "@/components/company/DataModeBanner";
+import { PlatformConsole } from "@/components/platform/PlatformConsole";
+import { PlatformNav } from "@/components/platform/PlatformNav";
+import {
+  listInvitations,
+  listPlatformCompanies,
+  platformAccessCopy,
+} from "@/lib/data/platform-repo";
 
 export default async function PlatformHomePage() {
   const t = await getTranslations();
+  const companies = await listPlatformCompanies();
+  const invitations = await listInvitations();
 
   return (
     <SurfaceShell
@@ -11,20 +20,15 @@ export default async function PlatformHomePage() {
       title={t("surfaces.platform.title")}
       subtitle={t("surfaces.platform.subtitle")}
     >
-      <div className="placeholder-panel">
-        <h2>Scaffold placeholders</h2>
-        <p>
-          Companies, Trial 18d, manual invoices, end date, auto-suspend, and
-          access-denied reasons land in later MVP slices — not this scaffold.
-        </p>
-        <ul>
-          <li>
-            <Link href="/platform/sign-in">{t("auth.signIn")}</Link>
-          </li>
-          <li>Companies list — stub</li>
-          <li>Subscriptions / end dates — stub</li>
-        </ul>
-      </div>
+      <DataModeBanner />
+      <PlatformNav />
+      <PlatformConsole
+        initialCompanies={companies.map((row) => ({
+          ...row,
+          copy: platformAccessCopy(row),
+        }))}
+        initialInvitations={invitations}
+      />
     </SurfaceShell>
   );
 }

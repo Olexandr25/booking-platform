@@ -25,7 +25,11 @@ import type {
 } from "@booking/domain";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { DEMO } from "./demo-ids";
-import { getMemoryStore } from "./memory-store";
+import {
+  getMemoryBundleById,
+  getMemoryBundleBySlug,
+  getMemoryStore,
+} from "./memory-store";
 import { getDataSourceMode, isMemoryMockMode } from "./mode";
 import type {
   AvailabilityBlockoutRecord,
@@ -326,8 +330,8 @@ export async function getCompanyBundle(
 ): Promise<CompanyBundle | null> {
   const id = companyId ?? (await getCompanyContextId());
   if (isMemoryMockMode()) {
-    const store = getMemoryStore();
-    return store.company.id === id ? structuredClone(store) : null;
+    const store = getMemoryBundleById(id);
+    return store ? structuredClone(store) : null;
   }
   return loadPostgresBundleByCompanyId(id);
 }
@@ -336,8 +340,8 @@ export async function getCompanyBundleBySlug(
   slug: string,
 ): Promise<CompanyBundle | null> {
   if (isMemoryMockMode()) {
-    const store = getMemoryStore();
-    return store.company.slug === slug ? structuredClone(store) : null;
+    const store = getMemoryBundleBySlug(slug);
+    return store ? structuredClone(store) : null;
   }
 
   const db = getDb();

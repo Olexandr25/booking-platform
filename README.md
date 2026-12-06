@@ -71,6 +71,7 @@ Seed creates slug `demo-salon` with trial subscription (18 days), services, staf
 | URL | Purpose |
 |-----|---------|
 | `/` | Surface picker |
+| `/platform` | Platform console: companies, trial/end date, suspend, invites |
 | `/app` | Company home |
 | `/app/profile` | Edit company profile |
 | `/app/location` | Edit active location |
@@ -80,6 +81,9 @@ Seed creates slug `demo-salon` with trial subscription (18 days), services, staf
 | `/book/demo-salon` | Full client flow: services → staff\|any → slots → contacts → confirm |
 | `/api/health` | Liveness + data mode |
 | `/api/company/*` | Company Route Handlers |
+| `/api/platform/companies` | List/create companies (18-day trial) |
+| `/api/platform/companies/[id]/subscription` | End date / suspend / reactivate / access_deny |
+| `/api/platform/invitations` | Invite stub (platform/company roles) |
 | `/api/book/[slug]` | Public catalog + consent |
 | `/api/book/[slug]/slots` | Availability slots (anti-overbook aware) |
 | `/api/book/[slug]/create` | Persist booking + email outbox stub + **subscription gate** |
@@ -94,6 +98,10 @@ Seed creates slug `demo-salon` with trial subscription (18 days), services, staf
 | `AUTH_URL` / `NEXT_PUBLIC_APP_URL` | recommended | App origin |
 | `RESEND_API_KEY` | for email | Resend API key |
 | `EMAIL_FROM` | for email | From address |
+
+## Platform console
+
+Desktop-first `/platform`: list companies (trial/active/suspended/access_denied), create with **18-day trial**, set/extend manual billing end date, suspend/reactivate/access-deny with company-facing copy, invite stubs. Zustand filters in `platform-ui-store`. Suspended/access_denied already block new bookings via the shared gate.
 
 ## Client booking
 
@@ -116,7 +124,7 @@ Still stubs under `apps/web/src/lib/auth` and `/api/auth/*`. Company APIs curren
 
 ## Out of scope (this MVP track)
 
-Nest.js, Redis, SMS, Stripe, white-label, multi-location UI, slot engine / anti-overbook persistence.
+Nest.js, Redis, SMS, Stripe auto-charge, white-label, multi-location UI.
 
 ## License
 
