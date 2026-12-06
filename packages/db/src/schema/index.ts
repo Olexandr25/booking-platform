@@ -4,6 +4,7 @@ export * from "./users";
 export * from "./services";
 export * from "./staff";
 export * from "./bookings";
+export * from "./reviews";
 export * from "./subscriptions";
 export * from "./consent";
 export * from "./outbox";

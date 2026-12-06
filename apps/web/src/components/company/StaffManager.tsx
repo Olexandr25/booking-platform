@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { CopyLinkButton } from "@/components/share/CopyLinkButton";
+import { staffBookPath } from "@/lib/booking/deep-links";
 import type { ServiceRecord, StaffRecord } from "@/lib/data/types";
 import styles from "./forms.module.css";
 
@@ -12,9 +14,11 @@ type Draft = {
 };
 
 export function StaffManager({
+  companySlug,
   initialStaff,
   services,
 }: {
+  companySlug: string;
   initialStaff: StaffRecord[];
   services: ServiceRecord[];
 }) {
@@ -157,6 +161,10 @@ export function StaffManager({
               {member.isActive ? "" : " · inactive"}
             </span>
             <div className={styles.actions}>
+              <CopyLinkButton
+                path={staffBookPath(companySlug, member.id)}
+                label="Copy link"
+              />
               <button
                 type="button"
                 className={styles.buttonSecondary}

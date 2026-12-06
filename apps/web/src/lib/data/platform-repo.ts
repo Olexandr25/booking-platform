@@ -111,6 +111,7 @@ function emptyCompanyBundle(input: {
       },
     ],
     bookings: [],
+    reviews: [],
     emailOutbox: [],
   };
 }

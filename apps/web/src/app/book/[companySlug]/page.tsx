@@ -1,15 +1,32 @@
 import Link from "next/link";
 import { SurfaceShell } from "@booking/ui";
 import { BookingFlow } from "@/components/book/BookingFlow";
+import { parseBookDeepLink } from "@/lib/booking/deep-links";
 import { getCompanyBundleBySlug } from "@/lib/data/company-repo";
 import { assertCanCreateBooking } from "@/lib/data/subscription-gate";
 
 type Props = {
   params: Promise<{ companySlug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export default async function BookCompanyPage({ params }: Props) {
+function toURLSearchParams(
+  raw: Record<string, string | string[] | undefined>,
+): URLSearchParams {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(raw)) {
+    if (Array.isArray(value)) {
+      for (const item of value) params.append(key, item);
+    } else if (typeof value === "string") {
+      params.set(key, value);
+    }
+  }
+  return params;
+}
+
+export default async function BookCompanyPage({ params, searchParams }: Props) {
   const { companySlug } = await params;
+  const query = parseBookDeepLink(toURLSearchParams(await searchParams));
   const bundle = await getCompanyBundleBySlug(companySlug);
 
   if (!bundle) {
@@ -52,6 +69,8 @@ export default async function BookCompanyPage({ params }: Props) {
           consent={consent}
           acceptsNewBookings={gate.allowed}
           bookingBlockedMessage={gate.allowed ? null : gate.message}
+          initialServiceIds={query.serviceIds}
+          initialStaffId={query.staffId}
         />
       </div>
     </SurfaceShell>

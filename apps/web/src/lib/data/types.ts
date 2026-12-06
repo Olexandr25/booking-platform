@@ -118,6 +118,23 @@ export type ConsentTextRecord = {
   publishedAt: string;
 };
 
+/** Client review after a completed booking. */
+export type ReviewRecord = {
+  id: string;
+  companyId: string;
+  bookingId: string;
+  staffId: string | null;
+  serviceId: string | null;
+  rating: number;
+  body: string;
+  authorName: string;
+  contactPhone: string | null;
+  contactEmail: string | null;
+  isHidden: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type EmailOutboxRecord = {
   id: string;
   type: string;
@@ -140,6 +157,7 @@ export type CompanyBundle = {
   subscription: SubscriptionRecord;
   consentTexts: ConsentTextRecord[];
   bookings: BookingRecord[];
+  reviews: ReviewRecord[];
   emailOutbox: EmailOutboxRecord[];
 };
 

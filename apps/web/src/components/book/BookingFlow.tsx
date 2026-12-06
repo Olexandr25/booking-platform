@@ -9,6 +9,12 @@ import type {
   SlotOffer,
   StaffRecord,
 } from "@/lib/data/types";
+import {
+  companyBookPath,
+  serviceBookPath,
+  staffBookPath,
+} from "@/lib/booking/deep-links";
+import { CopyLinkButton } from "@/components/share/CopyLinkButton";
 import styles from "../company/forms.module.css";
 
 type Props = {
@@ -21,6 +27,8 @@ type Props = {
   consent: ConsentTextRecord | null;
   acceptsNewBookings: boolean;
   bookingBlockedMessage: string | null;
+  initialServiceIds?: string[];
+  initialStaffId?: string | null;
 };
 
 const STEPS = ["services", "staff", "slots", "contacts", "confirm"] as const;
@@ -35,6 +43,8 @@ export function BookingFlow({
   consent,
   acceptsNewBookings,
   bookingBlockedMessage,
+  initialServiceIds = [],
+  initialStaffId = null,
 }: Props) {
   const wizard = useBookingWizardStore();
   const [slots, setSlots] = useState<SlotOffer[]>([]);
@@ -43,7 +53,20 @@ export function BookingFlow({
 
   useEffect(() => {
     wizard.hydrate(companySlug, consent?.version ?? "v1");
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- hydrate once per slug/consent
+    const knownServices = initialServiceIds.filter((id) =>
+      services.some((s) => s.id === id),
+    );
+    const knownStaff =
+      initialStaffId && staff.some((s) => s.id === initialStaffId)
+        ? initialStaffId
+        : null;
+    if (knownServices.length > 0 || knownStaff) {
+      wizard.applyDeepLink({
+        serviceIds: knownServices,
+        staffId: knownStaff,
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- hydrate once per slug/consent/deep-link
   }, [companySlug, consent?.version]);
 
   const categoryName = useMemo(() => {
@@ -171,6 +194,13 @@ export function BookingFlow({
         {durationMinutes > 0 ? ` · ${durationMinutes} min` : ""}
       </p>
 
+      <div className={styles.actions}>
+        <CopyLinkButton
+          path={companyBookPath(companySlug)}
+          label="Copy company link"
+        />
+      </div>
+
       {wizard.step === "services" ? (
         <section className={styles.stack}>
           <h2 style={{ margin: 0, fontFamily: "var(--bp-font-display)" }}>
@@ -180,7 +210,7 @@ export function BookingFlow({
             {services.map((service) => {
               const selected = wizard.serviceIds.includes(service.id);
               return (
-                <li key={service.id}>
+                <li key={service.id} className={styles.stack}>
                   <button
                     type="button"
                     className={styles.listItem}
@@ -206,6 +236,12 @@ export function BookingFlow({
                         : ""}
                     </span>
                   </button>
+                  <div className={styles.actions}>
+                    <CopyLinkButton
+                      path={serviceBookPath(companySlug, service.id)}
+                      label="Copy service link"
+                    />
+                  </div>
                 </li>
               );
             })}
@@ -256,7 +292,7 @@ export function BookingFlow({
               const selected =
                 wizard.staffMode === "staff" && wizard.staffId === member.id;
               return (
-                <li key={member.id}>
+                <li key={member.id} className={styles.stack}>
                   <button
                     type="button"
                     className={styles.listItem}
@@ -275,6 +311,12 @@ export function BookingFlow({
                   >
                     <strong>{member.displayName}</strong>
                   </button>
+                  <div className={styles.actions}>
+                    <CopyLinkButton
+                      path={staffBookPath(companySlug, member.id)}
+                      label="Copy staff link"
+                    />
+                  </div>
                 </li>
               );
             })}

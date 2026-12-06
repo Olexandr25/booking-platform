@@ -626,6 +626,9 @@ export type ClientBookingView = DayBoardBooking & {
   companySlug: string;
   companyName: string;
   timezone: string;
+  /** Present when a review already exists for this booking. */
+  reviewId: string | null;
+  canReview: boolean;
 };
 
 export async function listClientBookings(input: {
@@ -656,6 +659,10 @@ export async function listClientBookings(input: {
     ? normalizeEmail(input.lookup.email)
     : null;
 
+  const reviewByBooking = new Map(
+    bundle.reviews.map((r) => [r.bookingId, r.id]),
+  );
+
   const matched = enrichBookings(bundle)
     .filter((booking) => {
       const phoneOk = phone
@@ -666,14 +673,17 @@ export async function listClientBookings(input: {
         : false;
       return phoneOk || emailOk;
     })
-    .map(
-      (booking): ClientBookingView => ({
+    .map((booking): ClientBookingView => {
+      const reviewId = reviewByBooking.get(booking.id) ?? null;
+      return {
         ...booking,
         companySlug: bundle.company.slug,
         companyName: bundle.company.name,
         timezone: bundle.location.timezone,
-      }),
-    );
+        reviewId,
+        canReview: booking.status === "completed" && !reviewId,
+      };
+    });
 
   const now = Date.now();
   const upcoming: ClientBookingView[] = [];

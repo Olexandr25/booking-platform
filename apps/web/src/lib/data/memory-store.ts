@@ -177,6 +177,7 @@ export function createDemoBundle(): CompanyBundle {
       },
     ],
     bookings: createDemoBookings(now),
+    reviews: [],
     emailOutbox: [],
   };
 }
@@ -265,6 +266,20 @@ function createDemoBookings(now: string): BookingRecord[] {
         email: "olena@example.com",
       },
       DEMO.serviceHaircutId,
+    ),
+    mk(
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa04",
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaab04",
+      DEMO.staffSamId,
+      "09:00",
+      20,
+      "completed",
+      {
+        name: "Olena Koval",
+        phone: "+380501112233",
+        email: "olena@example.com",
+      },
+      DEMO.serviceBeardId,
     ),
   ];
 }

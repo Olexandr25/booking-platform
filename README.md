@@ -78,13 +78,18 @@ Seed creates slug `demo-salon` with trial subscription (18 days), services, staf
 | `/app/services` | Categories + services CRUD |
 | `/app/staff` | Staff list + service links |
 | `/app/availability` | Weekly hours + blockouts |
+| `/app/reviews` | List reviews + hide/unhide moderation stub |
 | `/book/demo-salon` | Full client flow: services → staff\|any → slots → contacts → confirm |
-| `/book/demo-salon/me` | Client upcoming/past by phone/email (or session email) |
+| `/book/demo-salon?serviceId=` / `?staffId=` | Deep links into the wizard |
+| `/book/demo-salon/me` | Client upcoming/past by phone/email (or session email); leave review after completed |
 | `/api/health` | Liveness + data mode |
 | `/api/company/*` | Company Route Handlers |
 | `/api/company/bookings` | Day board list (`date`, `scope=own\|all`, optional `staffId`) |
 | `/api/company/bookings/[id]` | PATCH status: confirm / complete / cancel / no_show |
 | `/api/book/[slug]/me` | Client booking history + cancel |
+| `/api/book/[slug]/reviews` | POST review after completed booking |
+| `/api/company/reviews` | List company reviews |
+| `/api/company/reviews/[id]` | PATCH hide/unhide (moderation stub) |
 | `/api/platform/companies` | List/create companies (18-day trial) |
 | `/api/platform/companies/[id]/subscription` | End date / suspend / reactivate / access_deny |
 | `/api/platform/invitations` | Invite + outbox set-password email |
@@ -121,7 +126,12 @@ Desktop-first `/platform`: list companies (trial/active/suspended/access_denied)
 
 Zustand wizard (`booking-wizard-store`): multi-service → staff or any → date/slots → name+phone+email+consent → confirm. Slots come from weekly rules/blockouts minus existing bookings; create re-checks for anti-overbook and queues `booking.confirmed` + `booking.reminder` on the email outbox (**no SMS**).
 
-`/book/[slug]/me` looks up upcoming + past by phone/email (or signed-in session email). Client cancel has **no time limit**.
+`/book/[slug]/me` looks up upcoming + past by phone/email (or signed-in session email). Client cancel has **no time limit**. After status `completed`, the same contact can leave one review (rating + text) tied to company/staff/service from the booking.
+
+### Reviews & share links
+
+- Company `/app/reviews` lists reviews and can **hide/unhide** (moderation stub — no delete).
+- Copy-link buttons on `/app`, services, staff, and `/book/[slug]` share company / service / staff deep links (`?serviceId=` / `?staffId=`).
 
 ## Auth
 

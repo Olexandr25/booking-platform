@@ -24,6 +24,7 @@ export default async function CompanyServicesPage() {
       <AppNav current="/app/services" />
       <div className="placeholder-panel">
         <ServicesManager
+          companySlug={bundle.company.slug}
           initialCategories={bundle.categories}
           initialServices={bundle.services}
         />

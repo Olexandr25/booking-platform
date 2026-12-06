@@ -24,6 +24,7 @@ export default async function CompanyStaffPage() {
       <AppNav current="/app/staff" />
       <div className="placeholder-panel">
         <StaffManager
+          companySlug={bundle.company.slug}
           initialStaff={bundle.staff}
           services={bundle.services}
         />

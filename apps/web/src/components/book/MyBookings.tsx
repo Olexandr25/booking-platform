@@ -16,6 +16,8 @@ type ClientBooking = {
   contactEmail: string;
   timezone: string;
   companyName: string;
+  reviewId: string | null;
+  canReview: boolean;
 };
 
 function formatWhen(iso: string, timeZone: string): string {
@@ -44,6 +46,11 @@ export function MyBookings({
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
+  const [reviewDraft, setReviewDraft] = useState<{
+    bookingId: string;
+    rating: number;
+    body: string;
+  } | null>(null);
 
   const lookup = useCallback(async () => {
     if (!phone.trim() && !email.trim()) {
@@ -111,7 +118,39 @@ export function MyBookings({
     }
   }
 
-  function renderList(title: string, items: ClientBooking[], allowCancel: boolean) {
+  async function submitReview() {
+    if (!reviewDraft) return;
+    setBusyId(reviewDraft.bookingId);
+    setError(null);
+    try {
+      const res = await fetch(`/api/book/${companySlug}/reviews`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          bookingId: reviewDraft.bookingId,
+          rating: reviewDraft.rating,
+          body: reviewDraft.body,
+          phone: phone.trim() || undefined,
+          email: email.trim() || undefined,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.message ?? "Review failed");
+      setStatus("Thanks — review submitted.");
+      setReviewDraft(null);
+      await lookup();
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  function renderList(
+    title: string,
+    items: ClientBooking[],
+    allowCancel: boolean,
+  ) {
     return (
       <section className={styles.stack}>
         <h3 style={{ margin: 0, fontSize: "1.05rem" }}>{title}</h3>
@@ -140,6 +179,83 @@ export function MyBookings({
                     </button>
                   </div>
                 ) : null}
+                {booking.canReview ? (
+                  <div className={styles.actions}>
+                    <button
+                      type="button"
+                      className={styles.button}
+                      onClick={() =>
+                        setReviewDraft({
+                          bookingId: booking.id,
+                          rating: 5,
+                          body: "",
+                        })
+                      }
+                    >
+                      Leave review
+                    </button>
+                  </div>
+                ) : null}
+                {booking.reviewId ? (
+                  <div className={styles.muted}>Review submitted</div>
+                ) : null}
+                {reviewDraft?.bookingId === booking.id ? (
+                  <div className={styles.stack} style={{ marginTop: "0.5rem" }}>
+                    <div className={styles.field}>
+                      <label htmlFor={`rating-${booking.id}`}>Rating</label>
+                      <select
+                        id={`rating-${booking.id}`}
+                        value={reviewDraft.rating}
+                        onChange={(e) =>
+                          setReviewDraft({
+                            ...reviewDraft,
+                            rating: Number(e.target.value),
+                          })
+                        }
+                      >
+                        {[5, 4, 3, 2, 1].map((n) => (
+                          <option key={n} value={n}>
+                            {n} star{n === 1 ? "" : "s"}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className={styles.field}>
+                      <label htmlFor={`body-${booking.id}`}>Your review</label>
+                      <textarea
+                        id={`body-${booking.id}`}
+                        rows={3}
+                        value={reviewDraft.body}
+                        onChange={(e) =>
+                          setReviewDraft({
+                            ...reviewDraft,
+                            body: e.target.value,
+                          })
+                        }
+                        placeholder="How was your visit?"
+                      />
+                    </div>
+                    <div className={styles.actions}>
+                      <button
+                        type="button"
+                        className={styles.button}
+                        disabled={
+                          busyId === booking.id || !reviewDraft.body.trim()
+                        }
+                        onClick={() => void submitReview()}
+                      >
+                        Submit review
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.buttonSecondary}
+                        onClick={() => setReviewDraft(null)}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
               </li>
             ))}
           </ul>
@@ -152,7 +268,8 @@ export function MyBookings({
     <div className={styles.stack}>
       <p className={styles.muted} style={{ margin: 0 }}>
         Look up your {companyName} bookings with the phone or email used at
-        confirm. Cancel anytime (no time limit).
+        confirm. Cancel anytime (no time limit). After completed visits you can
+        leave a review.
       </p>
 
       <div className={styles.stack}>

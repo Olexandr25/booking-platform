@@ -2,15 +2,19 @@
 
 import { useMemo, useState } from "react";
 import { useCompanyUiStore } from "@/lib/stores/company-ui-store";
+import { CopyLinkButton } from "@/components/share/CopyLinkButton";
+import { serviceBookPath } from "@/lib/booking/deep-links";
 import type { CategoryRecord, ServiceRecord } from "@/lib/data/types";
 import styles from "./forms.module.css";
 
 type Props = {
+  companySlug: string;
   initialCategories: CategoryRecord[];
   initialServices: ServiceRecord[];
 };
 
 export function ServicesManager({
+  companySlug,
   initialCategories,
   initialServices,
 }: Props) {
@@ -294,6 +298,10 @@ export function ServicesManager({
                 {service.isActive ? "" : " · inactive"}
               </span>
               <div className={styles.actions}>
+                <CopyLinkButton
+                  path={serviceBookPath(companySlug, service.id)}
+                  label="Copy link"
+                />
                 <button
                   type="button"
                   className={styles.buttonSecondary}

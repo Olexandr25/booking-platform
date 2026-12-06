@@ -7,5 +7,6 @@ export * from "./auth";
 export * from "./service";
 export * from "./staff";
 export * from "./booking";
+export * from "./review";
 export * from "./subscription";
 export * from "./consent";

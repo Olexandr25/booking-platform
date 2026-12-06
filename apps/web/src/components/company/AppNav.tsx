@@ -7,6 +7,7 @@ const links = [
   { href: "/app/services", label: "Services" },
   { href: "/app/staff", label: "Staff" },
   { href: "/app/availability", label: "Hours" },
+  { href: "/app/reviews", label: "Reviews" },
 ] as const;
 
 export function AppNav({ current }: { current?: string }) {

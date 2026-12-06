@@ -8,6 +8,7 @@ import {
   consentTexts,
   emailOutbox,
   locations,
+  reviews,
   serviceCategories,
   services,
   staff,
@@ -41,6 +42,7 @@ import type {
   ConsentTextRecord,
   EmailOutboxRecord,
   LocationRecord,
+  ReviewRecord,
   ServiceRecord,
   StaffRecord,
   SubscriptionRecord,
@@ -214,6 +216,11 @@ async function loadPostgresBundleByCompanyId(
     .from(consentTexts)
     .where(eq(consentTexts.companyId, companyId));
 
+  const reviewRows = await db
+    .select()
+    .from(reviews)
+    .where(eq(reviews.companyId, companyId));
+
   const outboxRows = await db.select().from(emailOutbox).limit(100);
 
   return {
@@ -299,6 +306,23 @@ async function loadPostgresBundleByCompanyId(
           durationMinutes: item.durationMinutes,
           sortOrder: item.sortOrder,
         })),
+      }),
+    ),
+    reviews: reviewRows.map(
+      (row): ReviewRecord => ({
+        id: row.id,
+        companyId: row.companyId,
+        bookingId: row.bookingId,
+        staffId: row.staffId,
+        serviceId: row.serviceId,
+        rating: row.rating,
+        body: row.body,
+        authorName: row.authorName,
+        contactPhone: row.contactPhone,
+        contactEmail: row.contactEmail,
+        isHidden: row.isHidden,
+        createdAt: row.createdAt.toISOString(),
+        updatedAt: row.updatedAt.toISOString(),
       }),
     ),
     emailOutbox: outboxRows

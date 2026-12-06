@@ -30,6 +30,10 @@ export type BookingWizardState = {
 
 type BookingWizardActions = {
   hydrate: (companySlug: string, consentVersion: string) => void;
+  applyDeepLink: (input: {
+    serviceIds?: string[];
+    staffId?: string | null;
+  }) => void;
   setStep: (step: BookingWizardStep) => void;
   toggleService: (serviceId: string) => void;
   setStaff: (staffId: string | null, mode: "staff" | "any") => void;
@@ -94,6 +98,28 @@ export const useBookingWizardStore = create<
       return;
     }
     set(emptyState(companySlug, consentVersion));
+  },
+
+  applyDeepLink: ({ serviceIds, staffId }) => {
+    const patch: Partial<BookingWizardState> = {};
+    if (serviceIds && serviceIds.length > 0) {
+      patch.serviceIds = [...new Set(serviceIds)];
+      patch.step = "staff";
+    }
+    if (staffId) {
+      patch.staffId = staffId;
+      patch.staffMode = "staff";
+      patch.step =
+        patch.serviceIds && patch.serviceIds.length > 0 ? "slots" : "services";
+    }
+    if (Object.keys(patch).length > 0) {
+      set({
+        ...patch,
+        selectedSlot: null,
+        confirmedBookingId: null,
+        error: null,
+      });
+    }
   },
 
   setStep: (step) => set({ step, error: null }),
