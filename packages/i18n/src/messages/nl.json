@@ -1,0 +1,32 @@
+{
+  "common": {
+    "appName": "Boekingsplatform",
+    "loading": "Laden…",
+    "continue": "Doorgaan",
+    "back": "Terug",
+    "save": "Opslaan",
+    "cancel": "Annuleren"
+  },
+  "surfaces": {
+    "platform": {
+      "title": "Platform",
+      "subtitle": "Beheer bedrijven, trials en abonnementen."
+    },
+    "company": {
+      "title": "Bedrijf",
+      "subtitle": "Diensten, medewerkers en afspraken."
+    },
+    "client": {
+      "title": "Boeken",
+      "subtitle": "Kies diensten en een tijdslot."
+    }
+  },
+  "auth": {
+    "signIn": "Inloggen",
+    "email": "E-mail",
+    "password": "Wachtwoord",
+    "magicLink": "Stuur mij een inloglink",
+    "setPassword": "Wachtwoord instellen",
+    "inviteHint": "Gebruik je uitnodiging om een wachtwoord in te stellen."
+  }
+}

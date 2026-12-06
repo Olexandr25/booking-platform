@@ -1,0 +1,101 @@
+@import "@booking/ui/tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--bp-font-sans);
+  color: var(--bp-color-ink);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, #e7f3ef 0%, transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, #f3ebe0 0%, transparent 50%),
+    linear-gradient(180deg, #fbf8f2 0%, var(--bp-color-paper) 40%, #f3efe7 100%);
+}
+
+a {
+  color: var(--bp-color-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  color: var(--bp-color-ink);
+}
+
+.placeholder-panel {
+  border: 1px solid var(--bp-color-line);
+  border-radius: var(--bp-radius-md);
+  background: color-mix(in srgb, var(--bp-color-paper-elevated) 88%, white);
+  padding: var(--bp-space-6);
+  box-shadow: var(--bp-shadow-soft);
+}
+
+.placeholder-panel h2 {
+  margin: 0 0 var(--bp-space-2);
+  font-family: var(--bp-font-display);
+  font-size: 1.25rem;
+  font-weight: 560;
+}
+
+.placeholder-panel p,
+.placeholder-panel li {
+  margin: 0;
+  color: var(--bp-color-ink-muted);
+  line-height: 1.5;
+}
+
+.placeholder-panel ul {
+  margin: var(--bp-space-3) 0 0;
+  padding-left: 1.1rem;
+}
+
+.home-links {
+  display: grid;
+  gap: var(--bp-space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.home-links a {
+  display: block;
+  padding: var(--bp-space-4);
+  border: 1px solid var(--bp-color-line);
+  border-radius: var(--bp-radius-md);
+  background: var(--bp-color-paper-elevated);
+  color: var(--bp-color-ink);
+  text-decoration: none;
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.home-links a:hover {
+  border-color: var(--bp-color-accent);
+  transform: translateY(-1px);
+}
+
+.home-links strong {
+  display: block;
+  font-family: var(--bp-font-display);
+  font-size: 1.15rem;
+  margin-bottom: var(--bp-space-1);
+}
+
+.home-links span {
+  color: var(--bp-color-ink-muted);
+  font-size: 0.95rem;
+}
+
+@media (min-width: 768px) {
+  .home-links {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

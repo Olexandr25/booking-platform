@@ -1,0 +1,32 @@
+{
+  "common": {
+    "appName": "Plateforme de réservation",
+    "loading": "Chargement…",
+    "continue": "Continuer",
+    "back": "Retour",
+    "save": "Enregistrer",
+    "cancel": "Annuler"
+  },
+  "surfaces": {
+    "platform": {
+      "title": "Plateforme",
+      "subtitle": "Gérez entreprises, essais et abonnements."
+    },
+    "company": {
+      "title": "Entreprise",
+      "subtitle": "Services, personnel et rendez-vous."
+    },
+    "client": {
+      "title": "Réserver",
+      "subtitle": "Choisissez des services et un créneau."
+    }
+  },
+  "auth": {
+    "signIn": "Se connecter",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "magicLink": "M’envoyer un lien de connexion",
+    "setPassword": "Définir le mot de passe",
+    "inviteHint": "Utilisez votre invitation pour définir un mot de passe."
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "common": {
+    "appName": "Buchungsplattform",
+    "loading": "Laden…",
+    "continue": "Weiter",
+    "back": "Zurück",
+    "save": "Speichern",
+    "cancel": "Abbrechen"
+  },
+  "surfaces": {
+    "platform": {
+      "title": "Plattform",
+      "subtitle": "Firmen, Trials und Abos verwalten."
+    },
+    "company": {
+      "title": "Unternehmen",
+      "subtitle": "Leistungen, Personal und Termine."
+    },
+    "client": {
+      "title": "Buchen",
+      "subtitle": "Leistungen wählen und Zeit buchen."
+    }
+  },
+  "auth": {
+    "signIn": "Anmelden",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "magicLink": "Anmeldelink per E-Mail",
+    "setPassword": "Passwort festlegen",
+    "inviteHint": "Mit Einladungslink Passwort setzen und fortfahren."
+  }
+}

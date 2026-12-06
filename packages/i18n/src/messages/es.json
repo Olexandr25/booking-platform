@@ -1,0 +1,32 @@
+{
+  "common": {
+    "appName": "Plataforma de reservas",
+    "loading": "Cargando…",
+    "continue": "Continuar",
+    "back": "Atrás",
+    "save": "Guardar",
+    "cancel": "Cancelar"
+  },
+  "surfaces": {
+    "platform": {
+      "title": "Plataforma",
+      "subtitle": "Gestiona empresas, pruebas y suscripciones."
+    },
+    "company": {
+      "title": "Empresa",
+      "subtitle": "Servicios, personal y citas."
+    },
+    "client": {
+      "title": "Reservar",
+      "subtitle": "Elige servicios y un horario."
+    }
+  },
+  "auth": {
+    "signIn": "Iniciar sesión",
+    "email": "Correo",
+    "password": "Contraseña",
+    "magicLink": "Enviarme un enlace de acceso",
+    "setPassword": "Establecer contraseña",
+    "inviteHint": "Usa tu invitación para establecer la contraseña y continuar."
+  }
+}

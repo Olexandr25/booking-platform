@@ -1,0 +1,27 @@
+:root {
+  /* Surfaces share one free-MVP palette — no purple-default look */
+  --bp-color-ink: #14211b;
+  --bp-color-ink-muted: #3d4f46;
+  --bp-color-paper: #f7f4ef;
+  --bp-color-paper-elevated: #fffdf9;
+  --bp-color-line: #d7d0c4;
+  --bp-color-accent: #0f6b5c;
+  --bp-color-accent-soft: #d8efe9;
+  --bp-color-warn: #9a5b12;
+  --bp-color-danger: #9b2c2c;
+
+  --bp-font-sans: "Source Sans 3", "Segoe UI", sans-serif;
+  --bp-font-display: "Fraunces", Georgia, serif;
+
+  --bp-radius-sm: 0.375rem;
+  --bp-radius-md: 0.625rem;
+  --bp-space-1: 0.25rem;
+  --bp-space-2: 0.5rem;
+  --bp-space-3: 0.75rem;
+  --bp-space-4: 1rem;
+  --bp-space-6: 1.5rem;
+  --bp-space-8: 2rem;
+  --bp-space-12: 3rem;
+
+  --bp-shadow-soft: 0 1px 0 rgba(20, 33, 27, 0.04);
+}

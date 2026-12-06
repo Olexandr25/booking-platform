@@ -1,0 +1,17 @@
+{
+  "name": "booking-platform",
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "dev": "pnpm --filter @booking/web dev",
+    "build": "pnpm --filter @booking/web build",
+    "lint": "pnpm --filter @booking/web lint",
+    "typecheck": "pnpm -r typecheck",
+    "db:generate": "pnpm --filter @booking/db generate",
+    "db:migrate": "pnpm --filter @booking/db migrate",
+    "db:studio": "pnpm --filter @booking/db studio"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
