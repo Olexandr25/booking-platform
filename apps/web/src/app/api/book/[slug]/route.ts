@@ -15,6 +15,11 @@ export async function GET(
 
   const gate = assertCanCreateBooking(bundle.subscription);
 
+  const consent =
+    [...bundle.consentTexts].sort((a, b) =>
+      b.publishedAt.localeCompare(a.publishedAt),
+    )[0] ?? null;
+
   return jsonOk({
     ok: true,
     company: {
@@ -30,6 +35,7 @@ export async function GET(
     categories: bundle.categories,
     services: bundle.services.filter((s) => s.isActive),
     staff: bundle.staff.filter((s) => s.isActive),
+    consent,
     acceptsNewBookings: gate.allowed,
     bookingBlocked: gate.allowed
       ? null

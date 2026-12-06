@@ -102,33 +102,36 @@ function createDemoBundle(): CompanyBundle {
       },
     ],
     rules: [
-      {
-        id: DEMO.ruleAlexMonId,
+      ...([1, 2, 3, 4, 5] as const).map((weekday, index) => ({
+        id: [
+          DEMO.ruleAlexMonId,
+          DEMO.ruleAlexTueId,
+          DEMO.ruleAlexWedId,
+          DEMO.ruleAlexThuId,
+          DEMO.ruleAlexFriId,
+        ][index]!,
         companyId: DEMO.companyId,
         locationId: DEMO.locationId,
         staffId: DEMO.staffAlexId,
-        weekday: 1,
+        weekday,
         startTime: "09:00",
         endTime: "17:00",
-      },
-      {
-        id: DEMO.ruleAlexTueId,
-        companyId: DEMO.companyId,
-        locationId: DEMO.locationId,
-        staffId: DEMO.staffAlexId,
-        weekday: 2,
-        startTime: "09:00",
-        endTime: "17:00",
-      },
-      {
-        id: DEMO.ruleSamWedId,
+      })),
+      ...([1, 2, 3, 4, 5] as const).map((weekday, index) => ({
+        id: [
+          DEMO.ruleSamMonId,
+          DEMO.ruleSamTueId,
+          DEMO.ruleSamWedId,
+          DEMO.ruleSamThuId,
+          DEMO.ruleSamFriId,
+        ][index]!,
         companyId: DEMO.companyId,
         locationId: DEMO.locationId,
         staffId: DEMO.staffSamId,
-        weekday: 3,
+        weekday,
         startTime: "10:00",
         endTime: "18:00",
-      },
+      })),
     ],
     blockouts: [
       {
@@ -152,6 +155,18 @@ function createDemoBundle(): CompanyBundle {
       suspendReason: null,
       accessDeniedReason: null,
     },
+    consentTexts: [
+      {
+        id: DEMO.consentTextId,
+        companyId: DEMO.companyId,
+        version: "v1",
+        locale: "en",
+        body: "I agree to the processing of my contact details for this booking and related reminders (GDPR).",
+        publishedAt: now,
+      },
+    ],
+    bookings: [],
+    emailOutbox: [],
   };
 }
 

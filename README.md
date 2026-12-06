@@ -77,11 +77,12 @@ Seed creates slug `demo-salon` with trial subscription (18 days), services, staf
 | `/app/services` | Categories + services CRUD |
 | `/app/staff` | Staff list + service links |
 | `/app/availability` | Weekly hours + blockouts |
-| `/book/demo-salon` | Client flow: services → staff\|any |
+| `/book/demo-salon` | Full client flow: services → staff\|any → slots → contacts → confirm |
 | `/api/health` | Liveness + data mode |
 | `/api/company/*` | Company Route Handlers |
-| `/api/book/[slug]` | Public catalog |
-| `/api/book/[slug]/create` | Create booking stub + **subscription gate** |
+| `/api/book/[slug]` | Public catalog + consent |
+| `/api/book/[slug]/slots` | Availability slots (anti-overbook aware) |
+| `/api/book/[slug]/create` | Persist booking + email outbox stub + **subscription gate** |
 
 ## Environment variables
 
@@ -93,6 +94,10 @@ Seed creates slug `demo-salon` with trial subscription (18 days), services, staf
 | `AUTH_URL` / `NEXT_PUBLIC_APP_URL` | recommended | App origin |
 | `RESEND_API_KEY` | for email | Resend API key |
 | `EMAIL_FROM` | for email | From address |
+
+## Client booking
+
+Zustand wizard (`booking-wizard-store`): multi-service → staff or any → date/slots → name+phone+email+consent → confirm. Slots come from weekly rules/blockouts minus existing bookings; create re-checks for anti-overbook and queues `booking.confirmed` on the email outbox (drain later — **no SMS**).
 
 ## Subscription gate (locked)
 

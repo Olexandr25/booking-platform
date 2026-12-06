@@ -2,7 +2,11 @@ import { createDb } from "@booking/db";
 import {
   availabilityExceptions,
   availabilityRules,
+  bookingItems,
+  bookings,
   companies,
+  consentTexts,
+  emailOutbox,
   locations,
   serviceCategories,
   services,
@@ -19,16 +23,19 @@ import type {
   UpsertServiceInput,
   UpsertStaffInput,
 } from "@booking/domain";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { DEMO } from "./demo-ids";
 import { getMemoryStore } from "./memory-store";
 import { getDataSourceMode, isMemoryMockMode } from "./mode";
 import type {
   AvailabilityBlockoutRecord,
   AvailabilityRuleRecord,
+  BookingRecord,
   CategoryRecord,
   CompanyBundle,
   CompanyRecord,
+  ConsentTextRecord,
+  EmailOutboxRecord,
   LocationRecord,
   ServiceRecord,
   StaffRecord,
@@ -177,6 +184,33 @@ async function loadPostgresBundleByCompanyId(
 
   const staffRecords = await loadStaffWithServices(db, companyId);
 
+  const bookingRows = await db
+    .select()
+    .from(bookings)
+    .where(eq(bookings.companyId, companyId));
+  const bookingIds = bookingRows.map((row) => row.id);
+  const allItems =
+    bookingIds.length === 0
+      ? []
+      : await db
+          .select()
+          .from(bookingItems)
+          .where(inArray(bookingItems.bookingId, bookingIds));
+
+  const itemsByBooking = new Map<string, typeof allItems>();
+  for (const item of allItems) {
+    const list = itemsByBooking.get(item.bookingId) ?? [];
+    list.push(item);
+    itemsByBooking.set(item.bookingId, list);
+  }
+
+  const consentRows = await db
+    .select()
+    .from(consentTexts)
+    .where(eq(consentTexts.companyId, companyId));
+
+  const outboxRows = await db.select().from(emailOutbox).limit(100);
+
   return {
     company: mapCompany(companyRow),
     location: mapLocation(locationRow),
@@ -227,6 +261,58 @@ async function loadPostgresBundleByCompanyId(
       }),
     ),
     subscription: mapSubscription(subscriptionRow),
+    consentTexts: consentRows.map(
+      (row): ConsentTextRecord => ({
+        id: row.id,
+        companyId: row.companyId,
+        version: row.version,
+        body: row.body,
+        locale: row.locale,
+        publishedAt: row.publishedAt.toISOString(),
+      }),
+    ),
+    bookings: bookingRows.map(
+      (row): BookingRecord => ({
+        id: row.id,
+        companyId: row.companyId,
+        locationId: row.locationId,
+        staffId: row.staffId!,
+        contactName: row.contactName ?? "",
+        contactPhone: row.contactPhone,
+        contactEmail: row.contactEmail,
+        status: row.status,
+        startsAt: row.startsAt.toISOString(),
+        endsAt: row.endsAt.toISOString(),
+        idempotencyKey: row.idempotencyKey,
+        cancelTokenHash: row.cancelTokenHash,
+        createdAt: row.createdAt.toISOString(),
+        updatedAt: row.updatedAt.toISOString(),
+        items: (itemsByBooking.get(row.id) ?? []).map((item) => ({
+          id: item.id,
+          bookingId: item.bookingId,
+          serviceId: item.serviceId,
+          durationMinutes: item.durationMinutes,
+          sortOrder: item.sortOrder,
+        })),
+      }),
+    ),
+    emailOutbox: outboxRows
+      .filter((row) => {
+        const payload = row.payload as { companyId?: string };
+        return payload.companyId === companyId;
+      })
+      .map(
+        (row): EmailOutboxRecord => ({
+          id: row.id,
+          type: row.type,
+          toEmail: row.toEmail,
+          payload: row.payload as Record<string, unknown>,
+          scheduledAt: row.scheduledAt.toISOString(),
+          sentAt: row.sentAt?.toISOString() ?? null,
+          lastError: row.lastError,
+          createdAt: row.createdAt.toISOString(),
+        }),
+      ),
   };
 }
 

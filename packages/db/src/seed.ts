@@ -10,6 +10,7 @@ import {
   availabilityExceptions,
   availabilityRules,
   companies,
+  consentTexts,
   locations,
   serviceCategories,
   services,
@@ -29,6 +30,7 @@ const IDS = {
   staffAlex: "55555555-5555-4555-8555-555555555501",
   staffSam: "55555555-5555-4555-8555-555555555502",
   subscription: "66666666-6666-4666-8666-666666666666",
+  consent: "99999999-9999-4999-8999-999999999901",
 } as const;
 
 async function main() {
@@ -179,34 +181,34 @@ async function main() {
     ])
     .onConflictDoNothing();
 
+  await db.insert(availabilityRules).values([
+    ...([1, 2, 3, 4, 5] as const).map((weekday) => ({
+      companyId: IDS.company,
+      locationId: IDS.location,
+      staffId: IDS.staffAlex,
+      weekday,
+      startTime: "09:00" as const,
+      endTime: "17:00" as const,
+    })),
+    ...([1, 2, 3, 4, 5] as const).map((weekday) => ({
+      companyId: IDS.company,
+      locationId: IDS.location,
+      staffId: IDS.staffSam,
+      weekday,
+      startTime: "10:00" as const,
+      endTime: "18:00" as const,
+    })),
+  ]);
+
   await db
-    .insert(availabilityRules)
-    .values([
-      {
-        companyId: IDS.company,
-        locationId: IDS.location,
-        staffId: IDS.staffAlex,
-        weekday: 1,
-        startTime: "09:00",
-        endTime: "17:00",
-      },
-      {
-        companyId: IDS.company,
-        locationId: IDS.location,
-        staffId: IDS.staffAlex,
-        weekday: 2,
-        startTime: "09:00",
-        endTime: "17:00",
-      },
-      {
-        companyId: IDS.company,
-        locationId: IDS.location,
-        staffId: IDS.staffSam,
-        weekday: 3,
-        startTime: "10:00",
-        endTime: "18:00",
-      },
-    ])
+    .insert(consentTexts)
+    .values({
+      id: IDS.consent,
+      companyId: IDS.company,
+      version: "v1",
+      locale: "en",
+      body: "I agree to the processing of my contact details for this booking and related reminders (GDPR).",
+    })
     .onConflictDoNothing();
 
   const blockDate = new Date();

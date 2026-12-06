@@ -1,12 +1,11 @@
 import { createBookingInputSchema } from "@booking/domain";
 import { ZodError } from "zod";
 import { fromZodError, jsonError, jsonOk, readJson } from "@/lib/api/http";
-import { getCompanyBundleBySlug } from "@/lib/data/company-repo";
-import { assertCanCreateBooking } from "@/lib/data/subscription-gate";
+import { createBooking } from "@/lib/data/booking-repo";
 
 /**
- * Create-booking stub: validates input + subscription gate.
- * Slot locking / persistence lands in a later slice.
+ * Persist booking (memory-mock or Drizzle) with subscription gate + anti-overbook.
+ * Enqueues booking.confirmed email outbox row (drain stub — no SMS).
  */
 export async function POST(
   request: Request,
@@ -21,44 +20,23 @@ export async function POST(
       companySlug: slug,
     });
 
-    const bundle = await getCompanyBundleBySlug(slug);
-    if (!bundle) {
-      return jsonError("company_not_found", "Booking link not found", 404);
-    }
-
-    const gate = assertCanCreateBooking(bundle.subscription);
-    if (!gate.allowed) {
-      return jsonError(gate.code, gate.message, gate.status, {
-        subscriptionStatus: bundle.subscription.status,
-      });
-    }
-
-    const unknownService = input.serviceIds.find(
-      (id) => !bundle.services.some((s) => s.id === id && s.isActive),
-    );
-    if (unknownService) {
-      return jsonError(
-        "invalid_service",
-        `Unknown or inactive service: ${unknownService}`,
-        400,
-      );
+    const result = await createBooking(input);
+    if (!result.ok) {
+      return jsonError(result.code, result.message, result.status);
     }
 
     return jsonOk(
       {
         ok: true,
-        stub: true,
-        message:
-          "Booking accepted by gate checks only — persistence/slots not implemented yet.",
-        preview: {
-          companySlug: slug,
-          serviceIds: input.serviceIds,
-          staffId: input.staffId,
-          startsAt: input.startsAt,
-          contact: input.contact,
+        reused: result.reused,
+        booking: result.booking,
+        emailOutbox: {
+          id: result.outboxId || null,
+          type: "booking.confirmed",
+          status: result.outboxId ? "queued" : "skipped_idempotent_reuse",
         },
       },
-      { status: 202 },
+      { status: result.reused ? 200 : 201 },
     );
   } catch (error) {
     if (error instanceof ZodError) return fromZodError(error);

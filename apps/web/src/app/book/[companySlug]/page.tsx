@@ -26,6 +26,10 @@ export default async function BookCompanyPage({ params }: Props) {
   }
 
   const gate = assertCanCreateBooking(bundle.subscription);
+  const consent =
+    [...bundle.consentTexts].sort((a, b) =>
+      b.publishedAt.localeCompare(a.publishedAt),
+    )[0] ?? null;
 
   return (
     <SurfaceShell
@@ -37,9 +41,11 @@ export default async function BookCompanyPage({ params }: Props) {
         <BookingFlow
           companySlug={bundle.company.slug}
           companyName={bundle.company.name}
+          timezone={bundle.location.timezone}
           categories={bundle.categories}
           services={bundle.services.filter((s) => s.isActive)}
           staff={bundle.staff.filter((s) => s.isActive)}
+          consent={consent}
           acceptsNewBookings={gate.allowed}
           bookingBlockedMessage={gate.allowed ? null : gate.message}
         />

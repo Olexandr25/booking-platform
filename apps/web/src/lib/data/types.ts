@@ -81,6 +81,52 @@ export type SubscriptionRecord = {
   accessDeniedReason: string | null;
 };
 
+export type BookingItemRecord = {
+  id: string;
+  bookingId: string;
+  serviceId: string;
+  durationMinutes: number;
+  sortOrder: number;
+};
+
+export type BookingRecord = {
+  id: string;
+  companyId: string;
+  locationId: string;
+  staffId: string;
+  contactName: string;
+  contactPhone: string;
+  contactEmail: string;
+  status: "pending" | "confirmed" | "completed" | "cancelled" | "no_show";
+  startsAt: string;
+  endsAt: string;
+  idempotencyKey: string | null;
+  cancelTokenHash: string | null;
+  createdAt: string;
+  updatedAt: string;
+  items: BookingItemRecord[];
+};
+
+export type ConsentTextRecord = {
+  id: string;
+  companyId: string;
+  version: string;
+  body: string;
+  locale: string;
+  publishedAt: string;
+};
+
+export type EmailOutboxRecord = {
+  id: string;
+  type: string;
+  toEmail: string;
+  payload: Record<string, unknown>;
+  scheduledAt: string;
+  sentAt: string | null;
+  lastError: string | null;
+  createdAt: string;
+};
+
 export type CompanyBundle = {
   company: CompanyRecord;
   location: LocationRecord;
@@ -90,6 +136,16 @@ export type CompanyBundle = {
   rules: AvailabilityRuleRecord[];
   blockouts: AvailabilityBlockoutRecord[];
   subscription: SubscriptionRecord;
+  consentTexts: ConsentTextRecord[];
+  bookings: BookingRecord[];
+  emailOutbox: EmailOutboxRecord[];
 };
 
 export type DataSourceMode = "postgres" | "memory-mock";
+
+export type SlotOffer = {
+  startsAt: string;
+  endsAt: string;
+  staffId: string;
+  staffDisplayName: string;
+};

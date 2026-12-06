@@ -8,6 +8,14 @@ export const clientContactSchema = z.object({
 });
 export type ClientContact = z.infer<typeof clientContactSchema>;
 
+/** Guest booking contacts: name + phone + email required at confirm. */
+export const bookingContactSchema = z.object({
+  name: z.string().min(1).max(200),
+  phone: z.string().min(5).max(32),
+  email: z.string().email(),
+});
+export type BookingContact = z.infer<typeof bookingContactSchema>;
+
 export const bookingItemSchema = z.object({
   id: z.string().uuid(),
   bookingId: z.string().uuid(),
@@ -34,15 +42,31 @@ export const bookingSchema = z.object({
 });
 export type Booking = z.infer<typeof bookingSchema>;
 
-/** Guest booking create payload stub (phone AND email required). */
+/** Guest booking create payload (name + phone + email + consent). */
 export const createBookingInputSchema = z.object({
   companySlug: z.string().min(2),
   serviceIds: z.array(z.string().uuid()).min(1),
-  staffId: z.string().uuid().nullable(),
+  /** Concrete staff for the slot; required even when UI chose "any". */
+  staffId: z.string().uuid(),
   startsAt: z.coerce.date(),
-  contact: clientContactSchema,
+  contact: bookingContactSchema,
   consentVersion: z.string().min(1),
   consentAccepted: z.literal(true),
   idempotencyKey: z.string().min(8).max(128),
 });
 export type CreateBookingInput = z.infer<typeof createBookingInputSchema>;
+
+export const listSlotsQuerySchema = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  serviceIds: z.array(z.string().uuid()).min(1),
+  staffId: z.string().uuid().nullable(),
+});
+export type ListSlotsQuery = z.infer<typeof listSlotsQuerySchema>;
+
+export const slotSchema = z.object({
+  startsAt: z.string().datetime(),
+  endsAt: z.string().datetime(),
+  staffId: z.string().uuid(),
+  staffDisplayName: z.string(),
+});
+export type Slot = z.infer<typeof slotSchema>;
