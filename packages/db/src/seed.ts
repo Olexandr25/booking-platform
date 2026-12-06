@@ -5,6 +5,8 @@
  *
  * Without DATABASE_URL the web app uses an in-memory mock instead — see README.
  */
+import { randomBytes, scrypt } from "node:crypto";
+import { promisify } from "node:util";
 import { createDb, TRIAL_DAYS } from "./index";
 import {
   availabilityExceptions,
@@ -12,12 +14,22 @@ import {
   companies,
   consentTexts,
   locations,
+  memberships,
   serviceCategories,
   services,
   staff,
   staffServices,
   subscriptions,
+  users,
 } from "./schema";
+
+const scryptAsync = promisify(scrypt);
+
+async function hashPassword(password: string): Promise<string> {
+  const salt = randomBytes(16);
+  const derived = (await scryptAsync(password, salt, 64)) as Buffer;
+  return `scrypt$${salt.toString("hex")}$${derived.toString("hex")}`;
+}
 
 const IDS = {
   company: "11111111-1111-4111-8111-111111111111",
@@ -31,6 +43,8 @@ const IDS = {
   staffSam: "55555555-5555-4555-8555-555555555502",
   subscription: "66666666-6666-4666-8666-666666666666",
   consent: "99999999-9999-4999-8999-999999999901",
+  platformUser: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+  companyOwner: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2",
 } as const;
 
 async function main() {
@@ -224,8 +238,48 @@ async function main() {
     })
     .onConflictDoNothing();
 
+  const passwordHash = await hashPassword("password123");
+  await db
+    .insert(users)
+    .values([
+      {
+        id: IDS.platformUser,
+        email: "ops@example.com",
+        name: "Platform Ops",
+        passwordHash,
+      },
+      {
+        id: IDS.companyOwner,
+        email: "owner@demo-salon.test",
+        name: "Demo Owner",
+        passwordHash,
+      },
+    ])
+    .onConflictDoNothing();
+
+  await db
+    .insert(memberships)
+    .values([
+      {
+        id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1",
+        userId: IDS.platformUser,
+        companyId: null,
+        role: "platform_owner",
+      },
+      {
+        id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2",
+        userId: IDS.companyOwner,
+        companyId: IDS.company,
+        role: "company_owner",
+      },
+    ])
+    .onConflictDoNothing();
+
   console.log("Seeded demo company slug=demo-salon id=%s", IDS.company);
   console.log("Trial ends (UTC): %s", trialEnds.toISOString());
+  console.log(
+    "Demo users: ops@example.com / owner@demo-salon.test (password123)",
+  );
 }
 
 main().catch((error) => {

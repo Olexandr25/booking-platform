@@ -268,6 +268,7 @@ export async function createBooking(
   };
 
   const outboxId = newId();
+  const reminderOutboxId = newId();
   const outboxPayload = {
     companyId: bundle.company.id,
     companySlug: bundle.company.slug,
@@ -278,6 +279,10 @@ export async function createBooking(
     serviceIds: input.serviceIds,
     contactName: input.contact.name,
   };
+  // Reminder stub: schedule 24h before start (or immediately if sooner).
+  const reminderAt = new Date(
+    Math.max(Date.now(), startsAt.getTime() - 24 * 60 * 60 * 1000),
+  ).toISOString();
 
   if (isMemoryMockMode()) {
     const store = getMemoryStore();
@@ -305,6 +310,16 @@ export async function createBooking(
       toEmail: input.contact.email,
       payload: outboxPayload,
       scheduledAt: now,
+      sentAt: null,
+      lastError: null,
+      createdAt: now,
+    });
+    store.emailOutbox.push({
+      id: reminderOutboxId,
+      type: "booking.reminder",
+      toEmail: input.contact.email,
+      payload: outboxPayload,
+      scheduledAt: reminderAt,
       sentAt: null,
       lastError: null,
       createdAt: now,
@@ -388,12 +403,21 @@ export async function createBooking(
         contactPhone: input.contact.phone,
       });
 
-      await tx.insert(emailOutbox).values({
-        id: outboxId,
-        type: "booking.confirmed",
-        toEmail: input.contact.email,
-        payload: outboxPayload,
-      });
+      await tx.insert(emailOutbox).values([
+        {
+          id: outboxId,
+          type: "booking.confirmed",
+          toEmail: input.contact.email,
+          payload: outboxPayload,
+        },
+        {
+          id: reminderOutboxId,
+          type: "booking.reminder",
+          toEmail: input.contact.email,
+          payload: outboxPayload,
+          scheduledAt: new Date(reminderAt),
+        },
+      ]);
     });
   } catch (error) {
     if ((error as Error).message === "SLOT_TAKEN") {

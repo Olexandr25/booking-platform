@@ -5,10 +5,10 @@ import {
   createInvitation,
   listInvitations,
 } from "@/lib/data/platform-repo";
+import { isMemoryMockMode } from "@/lib/data/mode";
 
 /**
- * Invite stub: creates invitation rows (token stub).
- * Accept → set-password flow remains in auth stubs.
+ * Creates invitation + queues invite.set_password email (Resend or log).
  */
 export async function GET() {
   const invitations = await listInvitations();
@@ -20,12 +20,16 @@ export async function POST(request: Request) {
     const body = await readJson<unknown>(request);
     const input = createInvitationInputSchema.parse(body);
     const invitation = await createInvitation(input);
+    const { rawToken, ...safeInvitation } = invitation;
+    const setPasswordPath = `/auth/set-password?token=${encodeURIComponent(rawToken)}`;
+
     return jsonOk(
       {
         ok: true,
-        invitation,
-        setPasswordPath: `/auth/set-password?token=${encodeURIComponent(invitation.tokenHash)}`,
-        note: "Stub only — email send + token redeem not wired yet.",
+        invitation: safeInvitation,
+        // Raw token only returned in memory-mock for local testing without inbox.
+        setPasswordPath: isMemoryMockMode() ? setPasswordPath : undefined,
+        note: "Invite email queued on outbox (drain via /api/jobs/drain-outbox).",
       },
       { status: 201 },
     );

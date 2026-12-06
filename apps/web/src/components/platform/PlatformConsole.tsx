@@ -196,7 +196,11 @@ export function PlatformConsole({
       if (!res.ok) throw new Error(json.message ?? "Invite failed");
       setInvitations((prev) => [json.invitation, ...prev]);
       setInviteEmail("");
-      setStatus(`Invite stub created. Set-password path: ${json.setPasswordPath}`);
+      setStatus(
+        json.setPasswordPath
+          ? `Invite queued. Set-password path: ${json.setPasswordPath}`
+          : "Invite queued on email outbox (drain via /api/jobs/drain-outbox).",
+      );
     } catch (err) {
       setError((err as Error).message);
     } finally {

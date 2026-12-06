@@ -18,7 +18,7 @@ Industry-agnostic booking SaaS (free-MVP). One Next.js monorepo, path-based surf
 - **i18n:** EN / UK / DE / ES / FR / NL
 - **Validation:** Zod (`packages/domain`)
 
-Jobs later: Vercel Cron + Postgres outbox — **no Redis** in phase 1.
+Jobs: Vercel Cron → `/api/jobs/drain-outbox` (email outbox + auto-suspend) — **no Redis**.
 
 ## Monorepo layout
 
@@ -83,10 +83,15 @@ Seed creates slug `demo-salon` with trial subscription (18 days), services, staf
 | `/api/company/*` | Company Route Handlers |
 | `/api/platform/companies` | List/create companies (18-day trial) |
 | `/api/platform/companies/[id]/subscription` | End date / suspend / reactivate / access_deny |
-| `/api/platform/invitations` | Invite stub (platform/company roles) |
+| `/api/platform/invitations` | Invite + outbox set-password email |
+| `/api/auth/sign-in` | Email+password session cookie |
+| `/api/auth/register` | Create account + session |
+| `/api/auth/magic-link` | Queue magic link → `/auth/set-password` |
+| `/api/auth/set-password` | Redeem invite/magic token + set password |
+| `/api/jobs/drain-outbox` | Cron: auto-suspend + drain email outbox |
 | `/api/book/[slug]` | Public catalog + consent |
 | `/api/book/[slug]/slots` | Availability slots (anti-overbook aware) |
-| `/api/book/[slug]/create` | Persist booking + email outbox stub + **subscription gate** |
+| `/api/book/[slug]/create` | Persist booking + confirmed/reminder outbox + **subscription gate** |
 
 ## Environment variables
 
@@ -94,9 +99,10 @@ Seed creates slug `demo-salon` with trial subscription (18 days), services, staf
 |----------|----------|-------------|
 | `DATABASE_URL` | for Postgres | Neon/local Postgres URL; omit for memory-mock |
 | `DEMO_COMPANY_ID` | optional | Company context until auth exists |
-| `AUTH_SECRET` | for auth | Long random secret for session cookies |
+| `AUTH_SECRET` | for auth | Long random secret for HMAC session cookies |
 | `AUTH_URL` / `NEXT_PUBLIC_APP_URL` | recommended | App origin |
-| `RESEND_API_KEY` | for email | Resend API key |
+| `CRON_SECRET` | recommended in prod | Bearer token for `/api/jobs/drain-outbox` |
+| `RESEND_API_KEY` | for email | Resend API key (omit → log emails) |
 | `EMAIL_FROM` | for email | From address |
 
 ## Platform console
@@ -105,22 +111,26 @@ Desktop-first `/platform`: list companies (trial/active/suspended/access_denied)
 
 ## Client booking
 
-Zustand wizard (`booking-wizard-store`): multi-service → staff or any → date/slots → name+phone+email+consent → confirm. Slots come from weekly rules/blockouts minus existing bookings; create re-checks for anti-overbook and queues `booking.confirmed` on the email outbox (drain later — **no SMS**).
+Zustand wizard (`booking-wizard-store`): multi-service → staff or any → date/slots → name+phone+email+consent → confirm. Slots come from weekly rules/blockouts minus existing bookings; create re-checks for anti-overbook and queues `booking.confirmed` + `booking.reminder` on the email outbox (**no SMS**).
+
+## Auth
+
+Email+password sign-in/register; invite/magic link → `/auth/set-password`. Session = HTTP-only cookie signed with `AUTH_SECRET` (HMAC). Memory-mock demos: `ops@example.com` / `owner@demo-salon.test` — password `password123`. Company APIs prefer `session.companyId`, else `DEMO_COMPANY_ID` / demo UUID.
+
+## Email outbox + cron
+
+`/api/jobs/drain-outbox` (hourly in `vercel.json`): auto-suspend past end date, then drain due outbox rows via Resend or stdout log. Optional `CRON_SECRET`.
 
 ## Subscription gate (locked)
 
-If subscription status is `suspended` or `access_denied`, **new bookings are blocked** with a clear API/UI error. Existing future bookings are **not** auto-cancelled.
+If subscription status is `suspended` or `access_denied`, **new bookings are blocked** with a clear API/UI error. Existing future bookings are **not** auto-cancelled. Cron auto-suspends when `currentPeriodEnd` / `trialEndsAt` has passed.
 
 ## Deploy: Vercel + Neon (free path)
 
 1. Create a **Neon** project (prefer EU) → copy connection string.
 2. Import repo into **Vercel** Hobby.
-3. Env: `DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL`, `NEXT_PUBLIC_APP_URL`, `RESEND_*`.
+3. Env: `DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL`, `NEXT_PUBLIC_APP_URL`, `CRON_SECRET`, `RESEND_*`.
 4. Migrate + seed once, then deploy.
-
-## Auth stubs
-
-Still stubs under `apps/web/src/lib/auth` and `/api/auth/*`. Company APIs currently use demo company context (`DEMO_COMPANY_ID` / fixed demo UUID) until sessions land.
 
 ## Out of scope (this MVP track)
 

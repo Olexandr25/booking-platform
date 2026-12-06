@@ -321,7 +321,13 @@ async function loadPostgresBundleByCompanyId(
 }
 
 export async function getCompanyContextId(): Promise<string> {
-  // AUTH STUB: until sessions exist, operate on demo company (or DEMO_COMPANY_ID).
+  try {
+    const { getSession } = await import("@/lib/auth/session");
+    const session = await getSession();
+    if (session?.companyId) return session.companyId;
+  } catch {
+    // cookies() unavailable outside request context — fall through
+  }
   return process.env.DEMO_COMPANY_ID ?? DEMO.companyId;
 }
 

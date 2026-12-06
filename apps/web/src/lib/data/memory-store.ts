@@ -1,4 +1,9 @@
 import { DEMO, DEMO_SLUG } from "./demo-ids";
+import type {
+  MembershipRecord,
+  MagicLinkRecord,
+  UserRecord,
+} from "./auth-types";
 import type { CompanyBundle, InvitationRecord } from "./types";
 
 function isoDaysFromNow(days: number): string {
@@ -173,6 +178,9 @@ export function createDemoBundle(): CompanyBundle {
 export type MemoryRegistry = {
   companiesById: Record<string, CompanyBundle>;
   invitations: InvitationRecord[];
+  users: UserRecord[];
+  memberships: MembershipRecord[];
+  magicLinks: MagicLinkRecord[];
 };
 
 declare global {
@@ -180,12 +188,73 @@ declare global {
   var __bookingMemoryRegistry: MemoryRegistry | undefined;
 }
 
+/** Demo password for memory-mock: `password123` (scrypt hash filled at boot). */
+export const DEMO_AUTH = {
+  platformUserId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
+  companyOwnerId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2",
+  platformEmail: "ops@example.com",
+  companyOwnerEmail: "owner@demo-salon.test",
+  passwordPlain: "password123",
+} as const;
+
 function createRegistry(): MemoryRegistry {
   const demo = createDemoBundle();
   return {
     companiesById: { [demo.company.id]: demo },
     invitations: [],
+    users: [],
+    memberships: [],
+    magicLinks: [],
   };
+}
+
+/** Lazily seed demo users once password hashing is available. */
+export async function ensureDemoAuthSeeded(
+  hashPassword: (password: string) => Promise<string>,
+): Promise<void> {
+  const registry = getMemoryRegistry();
+  if (registry.users.some((u) => u.id === DEMO_AUTH.platformUserId)) {
+    return;
+  }
+
+  const now = new Date().toISOString();
+  const passwordHash = await hashPassword(DEMO_AUTH.passwordPlain);
+
+  registry.users.push(
+    {
+      id: DEMO_AUTH.platformUserId,
+      email: DEMO_AUTH.platformEmail,
+      name: "Platform Ops",
+      passwordHash,
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: DEMO_AUTH.companyOwnerId,
+      email: DEMO_AUTH.companyOwnerEmail,
+      name: "Demo Owner",
+      passwordHash,
+      createdAt: now,
+      updatedAt: now,
+    },
+  );
+
+  registry.memberships.push(
+    {
+      id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1",
+      userId: DEMO_AUTH.platformUserId,
+      companyId: null,
+      role: "platform_owner",
+      createdAt: now,
+    },
+    {
+      id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2",
+      userId: DEMO_AUTH.companyOwnerId,
+      companyId: DEMO.companyId,
+      role: "company_owner",
+      createdAt: now,
+    },
+  );
 }
 
 export function getMemoryRegistry(): MemoryRegistry {

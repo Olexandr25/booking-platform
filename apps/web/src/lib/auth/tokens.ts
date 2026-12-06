@@ -1,26 +1,26 @@
-/**
- * Invite + magic-link token stubs.
- * Flow (locked): link → set/update password → password session.
- */
+import { createHash, randomBytes } from "node:crypto";
 
 export function createInviteToken(): string {
-  throw new Error("createInviteToken stub: generate secure token before use");
+  return randomBytes(32).toString("base64url");
 }
 
 export function createMagicLinkToken(): string {
-  throw new Error(
-    "createMagicLinkToken stub: generate secure token before use",
-  );
+  return randomBytes(32).toString("base64url");
 }
 
-export async function hashToken(_token: string): Promise<string> {
-  throw new Error("hashToken stub: wire SHA-256 (or similar) before use");
+export async function hashToken(token: string): Promise<string> {
+  return createHash("sha256").update(token).digest("hex");
 }
 
 export type RedeemResult =
-  | { ok: true; userId: string; purpose: "invite" | "magic_link" }
+  | {
+      ok: true;
+      purpose: "invite" | "magic_link";
+      email: string;
+      userId: string | null;
+      invitationId: string | null;
+      magicLinkId: string | null;
+      role: string | null;
+      companyId: string | null;
+    }
   | { ok: false; reason: "invalid" | "expired" | "consumed" };
-
-export async function redeemToken(_token: string): Promise<RedeemResult> {
-  throw new Error("redeemToken stub: look up invitation/magic_link_tokens");
-}

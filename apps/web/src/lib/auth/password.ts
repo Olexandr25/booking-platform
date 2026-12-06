@@ -1,15 +1,31 @@
-/**
- * Auth stubs — replace with real hashing (e.g. argon2 / scrypt) before production.
- * Intentionally no crypto implementation yet (scaffold only).
- */
+import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { promisify } from "node:util";
 
-export async function hashPassword(_password: string): Promise<string> {
-  throw new Error("hashPassword stub: wire real password hashing before use");
+const scryptAsync = promisify(scrypt);
+
+const KEYLEN = 64;
+const SALT_BYTES = 16;
+
+/**
+ * Format: scrypt$<salt_hex>$<hash_hex>
+ */
+export async function hashPassword(password: string): Promise<string> {
+  const salt = randomBytes(SALT_BYTES);
+  const derived = (await scryptAsync(password, salt, KEYLEN)) as Buffer;
+  return `scrypt$${salt.toString("hex")}$${derived.toString("hex")}`;
 }
 
 export async function verifyPassword(
-  _password: string,
-  _passwordHash: string,
+  password: string,
+  passwordHash: string,
 ): Promise<boolean> {
-  throw new Error("verifyPassword stub: wire real password verify before use");
+  const [algo, saltHex, hashHex] = passwordHash.split("$");
+  if (algo !== "scrypt" || !saltHex || !hashHex) return false;
+
+  const salt = Buffer.from(saltHex, "hex");
+  const expected = Buffer.from(hashHex, "hex");
+  const derived = (await scryptAsync(password, salt, expected.length)) as Buffer;
+
+  if (derived.length !== expected.length) return false;
+  return timingSafeEqual(derived, expected);
 }

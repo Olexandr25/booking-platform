@@ -361,41 +361,10 @@ export async function accessDenyCompany(
 
 export async function createInvitation(
   input: CreateInvitationInput,
-): Promise<InvitationRecord> {
-  const platformRoles = new Set(["platform_owner", "platform_admin"]);
-  if (!platformRoles.has(input.role) && !input.companyId) {
-    throw new Error("companyId is required for company-scoped roles");
-  }
-  if (platformRoles.has(input.role) && input.companyId) {
-    throw new Error("Platform roles must not include companyId");
-  }
-
-  const invitation: InvitationRecord = {
-    id: newId(),
-    email: input.email.toLowerCase(),
-    role: input.role,
-    companyId: input.companyId,
-    tokenHash: `stub:${newId()}`,
-    expiresAt: addDaysIso(7),
-    acceptedAt: null,
-    createdAt: nowIso(),
-  };
-
-  if (isMemoryMockMode()) {
-    getMemoryRegistry().invitations.push(invitation);
-    return structuredClone(invitation);
-  }
-
-  const db = createDb();
-  await db.insert(invitations).values({
-    id: invitation.id,
-    email: invitation.email,
-    role: invitation.role,
-    companyId: invitation.companyId,
-    tokenHash: invitation.tokenHash,
-    expiresAt: new Date(invitation.expiresAt),
-  });
-  return invitation;
+): Promise<InvitationRecord & { rawToken: string }> {
+  const { createInvitationWithToken } = await import("./auth-repo");
+  const { invitation, rawToken } = await createInvitationWithToken(input);
+  return { ...invitation, rawToken };
 }
 
 export async function listInvitations(): Promise<InvitationRecord[]> {

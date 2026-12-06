@@ -3,6 +3,7 @@ export * from "./company";
 export * from "./company-inputs";
 export * from "./platform";
 export * from "./user";
+export * from "./auth";
 export * from "./service";
 export * from "./staff";
 export * from "./booking";
