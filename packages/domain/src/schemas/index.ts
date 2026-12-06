@@ -1,5 +1,6 @@
 export * from "./enums";
 export * from "./company";
+export * from "./company-inputs";
 export * from "./user";
 export * from "./service";
 export * from "./staff";

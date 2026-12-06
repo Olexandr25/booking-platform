@@ -1,0 +1,178 @@
+import { DEMO, DEMO_SLUG } from "./demo-ids";
+import type { CompanyBundle } from "./types";
+
+function isoDaysFromNow(days: number): string {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString();
+}
+
+function createDemoBundle(): CompanyBundle {
+  const now = new Date().toISOString();
+  return {
+    company: {
+      id: DEMO.companyId,
+      name: "Demo Salon",
+      slug: DEMO_SLUG,
+      defaultLocale: "en",
+      createdAt: now,
+      updatedAt: now,
+    },
+    location: {
+      id: DEMO.locationId,
+      companyId: DEMO.companyId,
+      name: "Main studio",
+      address: "1 Demo Street, Kyiv",
+      timezone: "Europe/Kyiv",
+      isActive: true,
+      createdAt: now,
+      updatedAt: now,
+    },
+    categories: [
+      {
+        id: DEMO.categoryCutId,
+        companyId: DEMO.companyId,
+        locationId: DEMO.locationId,
+        name: "Cuts",
+        sortOrder: 0,
+      },
+      {
+        id: DEMO.categoryColorId,
+        companyId: DEMO.companyId,
+        locationId: DEMO.locationId,
+        name: "Color",
+        sortOrder: 1,
+      },
+    ],
+    services: [
+      {
+        id: DEMO.serviceHaircutId,
+        companyId: DEMO.companyId,
+        locationId: DEMO.locationId,
+        categoryId: DEMO.categoryCutId,
+        name: "Haircut",
+        durationMinutes: 45,
+        priceCents: 2500,
+        currency: "EUR",
+        isActive: true,
+      },
+      {
+        id: DEMO.serviceBeardId,
+        companyId: DEMO.companyId,
+        locationId: DEMO.locationId,
+        categoryId: DEMO.categoryCutId,
+        name: "Beard trim",
+        durationMinutes: 20,
+        priceCents: 1200,
+        currency: "EUR",
+        isActive: true,
+      },
+      {
+        id: DEMO.serviceColorId,
+        companyId: DEMO.companyId,
+        locationId: DEMO.locationId,
+        categoryId: DEMO.categoryColorId,
+        name: "Root touch-up",
+        durationMinutes: 90,
+        priceCents: 5500,
+        currency: "EUR",
+        isActive: true,
+      },
+    ],
+    staff: [
+      {
+        id: DEMO.staffAlexId,
+        companyId: DEMO.companyId,
+        locationId: DEMO.locationId,
+        displayName: "Alex",
+        isActive: true,
+        serviceIds: [DEMO.serviceHaircutId, DEMO.serviceBeardId],
+      },
+      {
+        id: DEMO.staffSamId,
+        companyId: DEMO.companyId,
+        locationId: DEMO.locationId,
+        displayName: "Sam",
+        isActive: true,
+        serviceIds: [
+          DEMO.serviceHaircutId,
+          DEMO.serviceBeardId,
+          DEMO.serviceColorId,
+        ],
+      },
+    ],
+    rules: [
+      {
+        id: DEMO.ruleAlexMonId,
+        companyId: DEMO.companyId,
+        locationId: DEMO.locationId,
+        staffId: DEMO.staffAlexId,
+        weekday: 1,
+        startTime: "09:00",
+        endTime: "17:00",
+      },
+      {
+        id: DEMO.ruleAlexTueId,
+        companyId: DEMO.companyId,
+        locationId: DEMO.locationId,
+        staffId: DEMO.staffAlexId,
+        weekday: 2,
+        startTime: "09:00",
+        endTime: "17:00",
+      },
+      {
+        id: DEMO.ruleSamWedId,
+        companyId: DEMO.companyId,
+        locationId: DEMO.locationId,
+        staffId: DEMO.staffSamId,
+        weekday: 3,
+        startTime: "10:00",
+        endTime: "18:00",
+      },
+    ],
+    blockouts: [
+      {
+        id: DEMO.blockoutSamId,
+        companyId: DEMO.companyId,
+        locationId: DEMO.locationId,
+        staffId: DEMO.staffSamId,
+        date: isoDaysFromNow(7).slice(0, 10),
+        isClosed: true,
+        startTime: null,
+        endTime: null,
+      },
+    ],
+    subscription: {
+      id: DEMO.subscriptionId,
+      companyId: DEMO.companyId,
+      plan: "trial",
+      status: "trial",
+      trialEndsAt: isoDaysFromNow(18),
+      currentPeriodEnd: isoDaysFromNow(18),
+      suspendReason: null,
+      accessDeniedReason: null,
+    },
+  };
+}
+
+declare global {
+  // eslint-disable-next-line no-var
+  var __bookingMemoryStore: CompanyBundle | undefined;
+}
+
+/** Process-local demo store used when DATABASE_URL is absent. */
+export function getMemoryStore(): CompanyBundle {
+  if (!globalThis.__bookingMemoryStore) {
+    globalThis.__bookingMemoryStore = createDemoBundle();
+  }
+  return globalThis.__bookingMemoryStore;
+}
+
+export function resetMemoryStore(): CompanyBundle {
+  globalThis.__bookingMemoryStore = createDemoBundle();
+  return globalThis.__bookingMemoryStore;
+}
+
+export function cloneBundle(bundle: CompanyBundle): CompanyBundle {
+  return structuredClone(bundle);
+}
