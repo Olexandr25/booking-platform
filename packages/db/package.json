@@ -9,8 +9,9 @@
   },
   "scripts": {
     "generate": "drizzle-kit generate",
-    "migrate": "drizzle-kit migrate",
-    "studio": "drizzle-kit studio",
+    "migrate": "tsx scripts/require-database-url.ts && drizzle-kit migrate",
+    "push": "tsx scripts/require-database-url.ts && drizzle-kit push",
+    "studio": "tsx scripts/require-database-url.ts && drizzle-kit studio",
     "seed": "tsx src/seed.ts",
     "typecheck": "tsc --noEmit"
   },

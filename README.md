@@ -61,16 +61,20 @@ Open [http://localhost:3000](http://localhost:3000).
 
 There is **no SQLite** path — schema is Postgres-only. For free local DB use Neon (or Docker Postgres).
 
-### Seed (Postgres)
+### Schema + seed (Postgres)
 
 ```bash
-# after migrations
-pnpm db:generate
+# Option A — migrations (preferred)
+pnpm db:generate   # when schema changes; initial 0000_init is committed
 pnpm db:migrate
+
+# Option B — push schema to an empty Neon/local DB (prototyping)
+pnpm db:push
+
 pnpm db:seed
 ```
 
-Seed creates slug `demo-salon` with trial subscription (18 days), services, staff, and sample hours.
+Seed creates slug `demo-salon` with trial subscription (18 days), services, staff, sample hours, and demo logins `owner@demo-salon.test` / `ops@example.com` (password `password123`). Re-run is idempotent. Full free-tier deploy checklist: [docs/deploy.md](docs/deploy.md).
 
 | URL | Purpose |
 |-----|---------|
@@ -149,85 +153,31 @@ Email+password sign-in/register; invite/magic link → `/auth/set-password`. Ses
 
 If subscription status is `suspended` or `access_denied`, **new bookings are blocked** with a clear API/UI error. Existing future bookings are **not** auto-cancelled. Cron auto-suspends when `currentPeriodEnd` / `trialEndsAt` has passed.
 
-## Deploy: Vercel + Neon (free path, step-by-step)
+## Deploy: Vercel + Neon (free path)
 
-Zero paid infra. Use Hobby/free tiers only.
+**Canonical checklist:** [docs/deploy.md](docs/deploy.md).
 
-### 1. Neon Postgres (free)
+Short version — **you** must click these (no agent Neon/Vercel tokens):
 
-1. Sign up at [neon.tech](https://neon.tech) (GitHub login is fine).
-2. **Create project** → prefer an **EU** region if your users are EU/UA.
-3. Open **Connection details** → copy the **pooled** connection string (`DATABASE_URL`).
-4. Keep the project empty for now; migrations run from this repo.
+1. **Neon** → create free project (EU preferred) → copy pooled `DATABASE_URL`.
+2. **Vercel** → import GitHub repo → set **Root Directory** to `apps/web` → install/build from `apps/web/vercel.json` (`cd ../.. && pnpm install` / `cd ../.. && pnpm --filter @booking/web build`).
+3. Set env: `DATABASE_URL`, `AUTH_SECRET` (`openssl rand -hex 32`), `AUTH_URL` / `NEXT_PUBLIC_APP_URL`, optional `CRON_SECRET`, optional Resend.
+4. Locally: `pnpm db:migrate` (or `pnpm db:push`) then `pnpm db:seed`.
+5. Deploy → check `/api/health`, `/book/demo-salon`, `/app`, `/platform`.
 
-### 2. Import the app on Vercel (Hobby)
-
-1. Push this repo to GitHub (already done if you forked/cloned).
-2. Go to [vercel.com](https://vercel.com) → **Add New… → Project** → import the GitHub repo.
-3. Framework: **Next.js**. Root directory: repo root (monorepo).
-4. Confirm build settings match `vercel.json`:
-   - Install: `pnpm install`
-   - Build: `pnpm --filter @booking/web build`
-5. Do **not** deploy yet — add env vars first (next step).
-
-### 3. Environment variables (Vercel → Settings → Environment Variables)
-
-Set these for **Production** (and Preview if you use PR deploys):
-
-| Name | Example / notes |
-|------|-----------------|
-| `DATABASE_URL` | Neon pooled URL (`?sslmode=require`) |
-| `AUTH_SECRET` | Long random string (`openssl rand -hex 32`) |
-| `AUTH_URL` | `https://YOUR_PROJECT.vercel.app` |
-| `NEXT_PUBLIC_APP_URL` | Same as `AUTH_URL` |
-| `CRON_SECRET` | Random string; Vercel Cron sends `Authorization: Bearer …` |
-| `RESEND_API_KEY` | Optional — omit to log emails to stdout |
-| `EMAIL_FROM` | e.g. `Booking <onboarding@resend.dev>` |
-| `DEMO_COMPANY_ID` | Optional override after seed |
-
-Without `DATABASE_URL`, the app runs **memory-mock** (fine for UI smoke tests, not for real data).
-
-### 4. First migrate + seed
-
-From your machine (with `DATABASE_URL` in `.env.local`):
-
-```bash
-pnpm install
-pnpm db:generate
-pnpm db:migrate
-pnpm db:seed
-```
-
-Seed creates company slug `demo-salon` (18-day trial), services, staff, hours.
-
-### 5. Deploy
-
-1. In Vercel, click **Deploy** (or push to the connected branch).
-2. After success, open:
-   - `/` surface picker
-   - `/book/demo-salon` client flow
-   - `/app` company (sign-in: `owner@demo-salon.test` / `password123` in seed/memory-mock)
-   - `/platform` ops console
-3. Confirm `/api/health` reports `postgres` when `DATABASE_URL` is set.
-4. Cron: `vercel.json` schedules hourly `/api/jobs/drain-outbox` (auto-suspend + email outbox). Ensure `CRON_SECRET` matches what you expect in that route.
-
-### 6. Optional email
-
-1. Create a free [Resend](https://resend.com) account.
-2. Add `RESEND_API_KEY` + `EMAIL_FROM` in Vercel.
-3. Redeploy. Until then, drain-outbox logs messages instead of sending.
+Do not invent or commit secret values. Resend is optional (outbox logs without it).
 
 ## Frontend conventions (light)
 
 - **UI library:** shadcn/ui (Radix + Tailwind) via `@booking/ui`; CSS variables for theme (teal/paper — not purple-default).
 - **State:** Zustand for client UI stores; do not put server entities in Zustand.
 - **Imports:** `@/` alias inside `apps/web`.
-- **Forms / query (later):** React Hook Form + Zod and TanStack Query are planned; query key stubs live in `apps/web/src/lib/query/keys.ts`.
+- **Forms / query:** React Hook Form + Zod and TanStack Query on company/book flows; keys in `apps/web/src/lib/query/keys.ts`.
 - Internal SPA frontend rules are used as **inspiration only**, mapped to Next.js App Router (not copied 1:1).
 
 ## Out of scope (this MVP track)
 
-Nest.js, Redis, SMS, Stripe auto-charge, white-label, multi-location UI.
+Nest.js, Redis, SMS, Stripe auto-charge, white-label as a paid add-on later.
 
 ## License
 

@@ -13,9 +13,6 @@ next-env.d.ts
 .env.local
 .env.*.local
 
-# drizzle
-drizzle/meta
-
 # misc
 .DS_Store
 *.log

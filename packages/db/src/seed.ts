@@ -1,13 +1,22 @@
 /**
  * Seed a demo company into Postgres (Neon or local).
  *
- *   DATABASE_URL=postgres://... pnpm --filter @booking/db seed
+ * Prerequisites: schema applied (`pnpm db:migrate` or `pnpm db:push`).
+ *
+ *   pnpm db:seed
+ *   # or: DATABASE_URL=postgres://... pnpm --filter @booking/db seed
+ *
+ * Creates slug `demo-salon` (18-day trial), services, staff, hours, and:
+ *   - ops@example.com / password123 (platform)
+ *   - owner@demo-salon.test / password123 (company)
  *
  * Without DATABASE_URL the web app uses an in-memory mock instead — see README.
+ * Re-running seed is idempotent (`onConflictDoNothing`).
  */
 import { randomBytes, scrypt } from "node:crypto";
 import { promisify } from "node:util";
 import { createDb, TRIAL_DAYS } from "./index";
+import { loadDbEnv } from "./load-env";
 import {
   availabilityExceptions,
   availabilityRules,
@@ -22,6 +31,8 @@ import {
   subscriptions,
   users,
 } from "./schema";
+
+loadDbEnv();
 
 const scryptAsync = promisify(scrypt);
 

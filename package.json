@@ -9,6 +9,7 @@
     "typecheck": "pnpm -r typecheck",
     "db:generate": "pnpm --filter @booking/db generate",
     "db:migrate": "pnpm --filter @booking/db migrate",
+    "db:push": "pnpm --filter @booking/db push",
     "db:seed": "pnpm --filter @booking/db seed",
     "db:studio": "pnpm --filter @booking/db studio"
   },
