@@ -5,7 +5,14 @@ import {
   consentSnapshots,
   emailOutbox,
 } from "@booking/db/schema";
-import type { CreateBookingInput } from "@booking/domain";
+import type {
+  BookingStatus,
+  ClientBookingsLookup,
+  ClientCancelBookingInput,
+  CreateBookingInput,
+  ListDayBookingsQuery,
+  UpdateBookingStatusInput,
+} from "@booking/domain";
 import { and, eq } from "drizzle-orm";
 import {
   computeSlots,
@@ -13,8 +20,16 @@ import {
   isSlotStillFree,
   totalDurationMinutes,
 } from "@/lib/booking/slots";
-import { getCompanyBundleBySlug } from "./company-repo";
-import { getMemoryStore } from "./memory-store";
+import { formatYmdInTimeZone } from "@/lib/booking/timezone";
+import {
+  getCompanyBundle,
+  getCompanyBundleBySlug,
+} from "./company-repo";
+import {
+  getMemoryBundleById,
+  getMemoryBundleBySlug,
+  getMemoryStore,
+} from "./memory-store";
 import { isMemoryMockMode } from "./mode";
 import { assertCanCreateBooking } from "./subscription-gate";
 import type {
@@ -440,4 +455,348 @@ export async function createBooking(
   }
 
   return { ok: true, booking, outboxId, reused: false };
+}
+
+function normalizePhone(phone: string): string {
+  return phone.replace(/[^\d+]/g, "");
+}
+
+function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+const STAFF_STATUS_TRANSITIONS: Record<
+  BookingStatus,
+  ReadonlyArray<UpdateBookingStatusInput["status"]>
+> = {
+  pending: ["confirmed", "cancelled"],
+  confirmed: ["completed", "cancelled", "no_show"],
+  completed: [],
+  cancelled: [],
+  no_show: [],
+};
+
+export type DayBoardBooking = BookingRecord & {
+  staffDisplayName: string;
+  serviceNames: string[];
+};
+
+export async function listDayBookings(input: {
+  query: ListDayBookingsQuery;
+  viewerUserId?: string | null;
+}): Promise<
+  | {
+      ok: true;
+      date: string;
+      timezone: string;
+      scope: "own" | "all";
+      staffId: string | null;
+      bookings: DayBoardBooking[];
+    }
+  | { ok: false; code: string; message: string; status: number }
+> {
+  const bundle = await getCompanyBundle();
+  if (!bundle) {
+    return {
+      ok: false,
+      code: "company_not_found",
+      message: "Company not found",
+      status: 404,
+    };
+  }
+
+  let staffIdFilter: string | null = null;
+  if (input.query.scope === "own") {
+    const linked = input.viewerUserId
+      ? bundle.staff.find((s) => s.userId === input.viewerUserId)
+      : undefined;
+    staffIdFilter = linked?.id ?? input.query.staffId ?? null;
+  }
+
+  const enriched = enrichBookings(bundle).filter((booking) => {
+    const localYmd = formatYmdInTimeZone(
+      new Date(booking.startsAt),
+      bundle.location.timezone,
+    );
+    if (localYmd !== input.query.date) return false;
+    if (input.query.scope === "own") {
+      // Own with no resolved staff → empty until UI picks one / user is linked.
+      if (!staffIdFilter || booking.staffId !== staffIdFilter) return false;
+    }
+    return true;
+  });
+
+  enriched.sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+
+  return {
+    ok: true,
+    date: input.query.date,
+    timezone: bundle.location.timezone,
+    scope: input.query.scope,
+    staffId: staffIdFilter,
+    bookings: enriched,
+  };
+}
+
+export async function updateBookingStatus(input: {
+  bookingId: string;
+  status: UpdateBookingStatusInput["status"];
+}): Promise<
+  | { ok: true; booking: DayBoardBooking }
+  | { ok: false; code: string; message: string; status: number }
+> {
+  const bundle = await getCompanyBundle();
+  if (!bundle) {
+    return {
+      ok: false,
+      code: "company_not_found",
+      message: "Company not found",
+      status: 404,
+    };
+  }
+
+  const current = bundle.bookings.find((b) => b.id === input.bookingId);
+  if (!current) {
+    return {
+      ok: false,
+      code: "booking_not_found",
+      message: "Booking not found",
+      status: 404,
+    };
+  }
+
+  const allowed = STAFF_STATUS_TRANSITIONS[current.status];
+  if (!allowed.includes(input.status)) {
+    return {
+      ok: false,
+      code: "invalid_status_transition",
+      message: `Cannot move booking from ${current.status} to ${input.status}.`,
+      status: 409,
+    };
+  }
+
+  const now = nowIso();
+
+  if (isMemoryMockMode()) {
+    const store = getMemoryStore();
+    const idx = store.bookings.findIndex((b) => b.id === input.bookingId);
+    if (idx < 0) {
+      return {
+        ok: false,
+        code: "booking_not_found",
+        message: "Booking not found",
+        status: 404,
+      };
+    }
+    store.bookings[idx] = {
+      ...store.bookings[idx],
+      status: input.status,
+      updatedAt: now,
+    };
+    const refreshed = await getCompanyBundle();
+    const row = enrichBookings(refreshed!).find((b) => b.id === input.bookingId)!;
+    return { ok: true, booking: row };
+  }
+
+  const db = createDb();
+  await db
+    .update(bookings)
+    .set({ status: input.status, updatedAt: new Date() })
+    .where(
+      and(
+        eq(bookings.id, input.bookingId),
+        eq(bookings.companyId, bundle.company.id),
+      ),
+    );
+
+  const refreshed = await getCompanyBundle();
+  const row = enrichBookings(refreshed!).find((b) => b.id === input.bookingId);
+  if (!row) {
+    return {
+      ok: false,
+      code: "booking_not_found",
+      message: "Booking not found after update",
+      status: 404,
+    };
+  }
+  return { ok: true, booking: row };
+}
+
+export type ClientBookingView = DayBoardBooking & {
+  companySlug: string;
+  companyName: string;
+  timezone: string;
+};
+
+export async function listClientBookings(input: {
+  slug: string;
+  lookup: ClientBookingsLookup;
+}): Promise<
+  | {
+      ok: true;
+      upcoming: ClientBookingView[];
+      past: ClientBookingView[];
+    }
+  | { ok: false; code: string; message: string; status: number }
+> {
+  const bundle = await getCompanyBundleBySlug(input.slug);
+  if (!bundle) {
+    return {
+      ok: false,
+      code: "company_not_found",
+      message: "Booking link not found",
+      status: 404,
+    };
+  }
+
+  const phone = input.lookup.phone
+    ? normalizePhone(input.lookup.phone)
+    : null;
+  const email = input.lookup.email
+    ? normalizeEmail(input.lookup.email)
+    : null;
+
+  const matched = enrichBookings(bundle)
+    .filter((booking) => {
+      const phoneOk = phone
+        ? normalizePhone(booking.contactPhone) === phone
+        : false;
+      const emailOk = email
+        ? normalizeEmail(booking.contactEmail) === email
+        : false;
+      return phoneOk || emailOk;
+    })
+    .map(
+      (booking): ClientBookingView => ({
+        ...booking,
+        companySlug: bundle.company.slug,
+        companyName: bundle.company.name,
+        timezone: bundle.location.timezone,
+      }),
+    );
+
+  const now = Date.now();
+  const upcoming: ClientBookingView[] = [];
+  const past: ClientBookingView[] = [];
+
+  for (const booking of matched) {
+    const isPast =
+      booking.status === "completed" ||
+      booking.status === "cancelled" ||
+      booking.status === "no_show" ||
+      new Date(booking.endsAt).getTime() < now;
+    if (isPast) past.push(booking);
+    else upcoming.push(booking);
+  }
+
+  upcoming.sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  past.sort((a, b) => b.startsAt.localeCompare(a.startsAt));
+
+  return { ok: true, upcoming, past };
+}
+
+export async function cancelClientBooking(
+  input: ClientCancelBookingInput & { slug: string },
+): Promise<
+  | { ok: true; booking: ClientBookingView }
+  | { ok: false; code: string; message: string; status: number }
+> {
+  const lookupResult = await listClientBookings({
+    slug: input.slug,
+    lookup: { phone: input.phone, email: input.email },
+  });
+  if (!lookupResult.ok) return lookupResult;
+
+  const all = [...lookupResult.upcoming, ...lookupResult.past];
+  const target = all.find((b) => b.id === input.bookingId);
+  if (!target) {
+    return {
+      ok: false,
+      code: "booking_not_found",
+      message: "Booking not found for this contact.",
+      status: 404,
+    };
+  }
+
+  if (target.status === "cancelled") {
+    return { ok: true, booking: target };
+  }
+  if (target.status === "completed" || target.status === "no_show") {
+    return {
+      ok: false,
+      code: "invalid_status_transition",
+      message: `Cannot cancel a ${target.status} booking.`,
+      status: 409,
+    };
+  }
+
+  // Client cancel is allowed without time limit (architecture lock A1).
+  if (isMemoryMockMode()) {
+    const companyStore =
+      getMemoryBundleBySlug(input.slug) ??
+      getMemoryBundleById(target.companyId);
+    if (!companyStore) {
+      return {
+        ok: false,
+        code: "company_not_found",
+        message: "Booking link not found",
+        status: 404,
+      };
+    }
+    const idx = companyStore.bookings.findIndex((b) => b.id === input.bookingId);
+    if (idx < 0) {
+      return {
+        ok: false,
+        code: "booking_not_found",
+        message: "Booking not found",
+        status: 404,
+      };
+    }
+    companyStore.bookings[idx] = {
+      ...companyStore.bookings[idx],
+      status: "cancelled",
+      updatedAt: nowIso(),
+    };
+  } else {
+    const db = createDb();
+    await db
+      .update(bookings)
+      .set({ status: "cancelled", updatedAt: new Date() })
+      .where(eq(bookings.id, input.bookingId));
+  }
+
+  const refreshed = await listClientBookings({
+    slug: input.slug,
+    lookup: { phone: input.phone, email: input.email },
+  });
+  if (!refreshed.ok) return refreshed;
+  const booking =
+    refreshed.upcoming.find((b) => b.id === input.bookingId) ??
+    refreshed.past.find((b) => b.id === input.bookingId);
+  if (!booking) {
+    return {
+      ok: false,
+      code: "booking_not_found",
+      message: "Booking not found after cancel",
+      status: 404,
+    };
+  }
+  return { ok: true, booking };
+}
+
+function enrichBookings(bundle: CompanyBundle): DayBoardBooking[] {
+  const staffName = new Map(
+    bundle.staff.map((s) => [s.id, s.displayName] as const),
+  );
+  const serviceName = new Map(
+    bundle.services.map((s) => [s.id, s.name] as const),
+  );
+
+  return bundle.bookings.map((booking) => ({
+    ...booking,
+    staffDisplayName: staffName.get(booking.staffId) ?? "Staff",
+    serviceNames: [...booking.items]
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map((item) => serviceName.get(item.serviceId) ?? "Service"),
+  }));
 }

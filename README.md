@@ -72,15 +72,19 @@ Seed creates slug `demo-salon` with trial subscription (18 days), services, staf
 |-----|---------|
 | `/` | Surface picker |
 | `/platform` | Platform console: companies, trial/end date, suspend, invites |
-| `/app` | Company home |
+| `/app` | Company home + day board (date, own/all, status actions) |
 | `/app/profile` | Edit company profile |
 | `/app/location` | Edit active location |
 | `/app/services` | Categories + services CRUD |
 | `/app/staff` | Staff list + service links |
 | `/app/availability` | Weekly hours + blockouts |
 | `/book/demo-salon` | Full client flow: services → staff\|any → slots → contacts → confirm |
+| `/book/demo-salon/me` | Client upcoming/past by phone/email (or session email) |
 | `/api/health` | Liveness + data mode |
 | `/api/company/*` | Company Route Handlers |
+| `/api/company/bookings` | Day board list (`date`, `scope=own\|all`, optional `staffId`) |
+| `/api/company/bookings/[id]` | PATCH status: confirm / complete / cancel / no_show |
+| `/api/book/[slug]/me` | Client booking history + cancel |
 | `/api/platform/companies` | List/create companies (18-day trial) |
 | `/api/platform/companies/[id]/subscription` | End date / suspend / reactivate / access_deny |
 | `/api/platform/invitations` | Invite + outbox set-password email |
@@ -109,9 +113,15 @@ Seed creates slug `demo-salon` with trial subscription (18 days), services, staf
 
 Desktop-first `/platform`: list companies (trial/active/suspended/access_denied), create with **18-day trial**, set/extend manual billing end date, suspend/reactivate/access-deny with company-facing copy, invite stubs. Zustand filters in `platform-ui-store`. Suspended/access_denied already block new bookings via the shared gate.
 
+## Company day board
+
+`/app` lists bookings for a local date (location TZ). Zustand filters: date + **Own / All** staff scope (`company-ui-store`). Status actions: pending→confirm/cancel; confirmed→complete/cancel/no-show. Memory-mock seeds a few today slots for demo.
+
 ## Client booking
 
 Zustand wizard (`booking-wizard-store`): multi-service → staff or any → date/slots → name+phone+email+consent → confirm. Slots come from weekly rules/blockouts minus existing bookings; create re-checks for anti-overbook and queues `booking.confirmed` + `booking.reminder` on the email outbox (**no SMS**).
+
+`/book/[slug]/me` looks up upcoming + past by phone/email (or signed-in session email). Client cancel has **no time limit**.
 
 ## Auth
 

@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { SurfaceShell } from "@booking/ui";
 import { AppNav } from "@/components/company/AppNav";
 import { DataModeBanner } from "@/components/company/DataModeBanner";
+import { DayBoard } from "@/components/company/DayBoard";
 import { getCompanyBundle } from "@/lib/data/company-repo";
 
 export default async function CompanyHomePage() {
@@ -17,34 +18,27 @@ export default async function CompanyHomePage() {
     >
       <DataModeBanner />
       <AppNav current="/app" />
-      <div className="placeholder-panel">
-        <h2>Company dashboard</h2>
-        <p>
-          Active location:{" "}
-          <strong>{bundle?.location.name ?? "—"}</strong>
-          {bundle?.location.address ? ` · ${bundle.location.address}` : ""}
-        </p>
-        <p>
-          Subscription:{" "}
-          <strong>{bundle?.subscription.status ?? "unknown"}</strong>
-          {bundle?.subscription.trialEndsAt
-            ? ` · trial ends ${bundle.subscription.trialEndsAt.slice(0, 10)}`
-            : ""}
-        </p>
-        <ul>
-          <li>
+      <div className="placeholder-panel" style={{ display: "grid", gap: "1.25rem" }}>
+        <div>
+          <p style={{ margin: "0 0 0.35rem" }}>
+            Active location:{" "}
+            <strong>{bundle?.location.name ?? "—"}</strong>
+            {bundle?.location.address ? ` · ${bundle.location.address}` : ""}
+          </p>
+          <p className="muted" style={{ margin: 0, fontSize: "0.9rem" }}>
+            Subscription:{" "}
+            <strong>{bundle?.subscription.status ?? "unknown"}</strong>
+            {" · "}
             <Link href={`/book/${bundle?.company.slug ?? "demo-salon"}`}>
-              Open public booking link
+              Public book link
             </Link>
-          </li>
-          <li>
-            {bundle?.services.length ?? 0} services · {bundle?.staff.length ?? 0}{" "}
-            staff
-          </li>
-          <li>
-            <Link href="/app/sign-in">{t("auth.signIn")} (stub)</Link>
-          </li>
-        </ul>
+            {" · "}
+            <Link href={`/book/${bundle?.company.slug ?? "demo-salon"}/me`}>
+              Client my bookings
+            </Link>
+          </p>
+        </div>
+        <DayBoard />
       </div>
     </SurfaceShell>
   );

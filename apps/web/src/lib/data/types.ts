@@ -44,6 +44,8 @@ export type StaffRecord = {
   id: string;
   companyId: string;
   locationId: string;
+  /** Linked auth user for staff “own” day-board scope. */
+  userId: string | null;
   displayName: string;
   isActive: boolean;
   serviceIds: string[];

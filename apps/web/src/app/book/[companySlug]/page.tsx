@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { SurfaceShell } from "@booking/ui";
 import { BookingFlow } from "@/components/book/BookingFlow";
 import { getCompanyBundleBySlug } from "@/lib/data/company-repo";
@@ -38,6 +39,9 @@ export default async function BookCompanyPage({ params }: Props) {
       subtitle={`${bundle.location.name}${bundle.location.address ? ` · ${bundle.location.address}` : ""}`}
     >
       <div className="placeholder-panel">
+        <p style={{ marginTop: 0 }}>
+          <Link href={`/book/${bundle.company.slug}/me`}>My bookings</Link>
+        </p>
         <BookingFlow
           companySlug={bundle.company.slug}
           companyName={bundle.company.name}

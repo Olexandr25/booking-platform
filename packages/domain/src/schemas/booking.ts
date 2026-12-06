@@ -70,3 +70,39 @@ export const slotSchema = z.object({
   staffDisplayName: z.string(),
 });
 export type Slot = z.infer<typeof slotSchema>;
+
+/** Company day board: filter by local date + own/all staff scope. */
+export const listDayBookingsQuerySchema = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  scope: z.enum(["own", "all"]).default("all"),
+  /** Required when scope=own and viewer has no linked staff row. */
+  staffId: z.string().uuid().optional(),
+});
+export type ListDayBookingsQuery = z.infer<typeof listDayBookingsQuerySchema>;
+
+export const updateBookingStatusInputSchema = z.object({
+  status: z.enum(["confirmed", "completed", "cancelled", "no_show"]),
+});
+export type UpdateBookingStatusInput = z.infer<
+  typeof updateBookingStatusInputSchema
+>;
+
+/** Client “my bookings” lookup (guest phone/email or session email). */
+export const clientBookingsLookupSchema = z
+  .object({
+    phone: z.string().min(5).max(32).optional(),
+    email: z.string().email().optional(),
+  })
+  .refine((v) => Boolean(v.phone || v.email), {
+    message: "phone or email is required",
+  });
+export type ClientBookingsLookup = z.infer<typeof clientBookingsLookupSchema>;
+
+export const clientCancelBookingInputSchema = z.object({
+  bookingId: z.string().uuid(),
+  phone: z.string().min(5).max(32).optional(),
+  email: z.string().email().optional(),
+});
+export type ClientCancelBookingInput = z.infer<
+  typeof clientCancelBookingInputSchema
+>;

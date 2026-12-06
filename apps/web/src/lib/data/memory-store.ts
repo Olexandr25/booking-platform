@@ -1,10 +1,14 @@
+import {
+  formatYmdInTimeZone,
+  zonedLocalToUtc,
+} from "@/lib/booking/timezone";
 import { DEMO, DEMO_SLUG } from "./demo-ids";
 import type {
   MembershipRecord,
   MagicLinkRecord,
   UserRecord,
 } from "./auth-types";
-import type { CompanyBundle, InvitationRecord } from "./types";
+import type { BookingRecord, CompanyBundle, InvitationRecord } from "./types";
 
 function isoDaysFromNow(days: number): string {
   const d = new Date();
@@ -89,6 +93,7 @@ export function createDemoBundle(): CompanyBundle {
         id: DEMO.staffAlexId,
         companyId: DEMO.companyId,
         locationId: DEMO.locationId,
+        userId: null,
         displayName: "Alex",
         isActive: true,
         serviceIds: [DEMO.serviceHaircutId, DEMO.serviceBeardId],
@@ -97,6 +102,7 @@ export function createDemoBundle(): CompanyBundle {
         id: DEMO.staffSamId,
         companyId: DEMO.companyId,
         locationId: DEMO.locationId,
+        userId: null,
         displayName: "Sam",
         isActive: true,
         serviceIds: [
@@ -170,9 +176,97 @@ export function createDemoBundle(): CompanyBundle {
         publishedAt: now,
       },
     ],
-    bookings: [],
+    bookings: createDemoBookings(now),
     emailOutbox: [],
   };
+}
+
+/** Sample day-board bookings in Europe/Kyiv wall time for today. */
+function createDemoBookings(now: string): BookingRecord[] {
+  const today = formatYmdInTimeZone(new Date(), "Europe/Kyiv");
+  const mk = (
+    id: string,
+    itemId: string,
+    staffId: string,
+    hmStart: string,
+    durationMinutes: number,
+    status: BookingRecord["status"],
+    contact: { name: string; phone: string; email: string },
+    serviceId: string,
+  ): BookingRecord => {
+    const startsAt = zonedLocalToUtc(today, hmStart, "Europe/Kyiv");
+    const endsAt = new Date(startsAt.getTime() + durationMinutes * 60_000);
+    return {
+      id,
+      companyId: DEMO.companyId,
+      locationId: DEMO.locationId,
+      staffId,
+      contactName: contact.name,
+      contactPhone: contact.phone,
+      contactEmail: contact.email,
+      status,
+      startsAt: startsAt.toISOString(),
+      endsAt: endsAt.toISOString(),
+      idempotencyKey: `demo-${id}`,
+      cancelTokenHash: null,
+      createdAt: now,
+      updatedAt: now,
+      items: [
+        {
+          id: itemId,
+          bookingId: id,
+          serviceId,
+          durationMinutes,
+          sortOrder: 0,
+        },
+      ],
+    };
+  };
+
+  return [
+    mk(
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa01",
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaab01",
+      DEMO.staffAlexId,
+      "10:00",
+      45,
+      "confirmed",
+      {
+        name: "Olena Koval",
+        phone: "+380501112233",
+        email: "olena@example.com",
+      },
+      DEMO.serviceHaircutId,
+    ),
+    mk(
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa02",
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaab02",
+      DEMO.staffSamId,
+      "11:30",
+      20,
+      "pending",
+      {
+        name: "Marco Rossi",
+        phone: "+380671234567",
+        email: "marco@example.com",
+      },
+      DEMO.serviceBeardId,
+    ),
+    mk(
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa03",
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaab03",
+      DEMO.staffAlexId,
+      "14:00",
+      45,
+      "confirmed",
+      {
+        name: "Olena Koval",
+        phone: "+380501112233",
+        email: "olena@example.com",
+      },
+      DEMO.serviceHaircutId,
+    ),
+  ];
 }
 
 export type MemoryRegistry = {

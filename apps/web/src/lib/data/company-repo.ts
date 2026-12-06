@@ -125,6 +125,7 @@ async function loadStaffWithServices(
     id: row.id,
     companyId: row.companyId,
     locationId: row.locationId,
+    userId: row.userId,
     displayName: row.displayName,
     isActive: row.isActive,
     serviceIds: byStaff.get(row.id) ?? [],
@@ -646,6 +647,7 @@ export async function upsertStaffMember(
       id: newId(),
       companyId: store.company.id,
       locationId: store.location.id,
+      userId: null,
       displayName: input.displayName,
       isActive: input.isActive,
       serviceIds: [...input.serviceIds],
@@ -697,10 +699,17 @@ export async function upsertStaffMember(
     );
   }
 
+  const [fresh] = await db
+    .select()
+    .from(staff)
+    .where(eq(staff.id, staffId!))
+    .limit(1);
+
   return {
     id: staffId!,
     companyId: bundle.company.id,
     locationId: bundle.location.id,
+    userId: fresh?.userId ?? null,
     displayName: input.displayName,
     isActive: input.isActive,
     serviceIds: [...input.serviceIds],

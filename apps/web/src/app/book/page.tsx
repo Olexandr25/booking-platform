@@ -23,6 +23,10 @@ export default async function BookHomePage() {
             Try{" "}
             <Link href="/book/demo-salon">/book/demo-salon</Link>
           </li>
+          <li>
+            Upcoming / past:{" "}
+            <Link href="/book/demo-salon/me">/book/demo-salon/me</Link>
+          </li>
         </ul>
       </div>
     </SurfaceShell>
