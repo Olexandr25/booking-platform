@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { LocationRecord } from "@/lib/data/types";
-import styles from "./forms.module.css";
+import { Button, Input, Label } from "@booking/ui";
 
 export function LocationForm({ initial }: { initial: LocationRecord }) {
   const [name, setName] = useState(initial.name);
@@ -38,45 +38,46 @@ export function LocationForm({ initial }: { initial: LocationRecord }) {
   }
 
   return (
-    <form className={styles.stack} onSubmit={onSubmit}>
-      <p className={styles.muted}>
+    <form className="grid gap-3.5" onSubmit={onSubmit}>
+      <p className="text-sm text-muted-foreground">
         v1 UI edits the single active location. Multi-location stays in the
         model only.
       </p>
-      <div className={styles.field}>
-        <label htmlFor="location-name">Location name</label>
-        <input
+      <div className="grid gap-1.5">
+        <Label htmlFor="location-name">Location name</Label>
+        <Input
           id="location-name"
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
         />
       </div>
-      <div className={styles.field}>
-        <label htmlFor="location-address">Address</label>
+      <div className="grid gap-1.5">
+        <Label htmlFor="location-address">Address</Label>
         <textarea
           id="location-address"
           value={address}
           onChange={(e) => setAddress(e.target.value)}
           rows={3}
+          className="flex min-h-[80px] w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-foreground shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-55 ring-offset-background"
         />
       </div>
-      <div className={styles.field}>
-        <label htmlFor="location-timezone">Timezone</label>
-        <input
+      <div className="grid gap-1.5">
+        <Label htmlFor="location-timezone">Timezone</Label>
+        <Input
           id="location-timezone"
           value={timezone}
           onChange={(e) => setTimezone(e.target.value)}
           required
         />
       </div>
-      <div className={styles.actions}>
-        <button className={styles.button} type="submit" disabled={saving}>
+      <div className="flex flex-wrap gap-2 pt-1">
+        <Button type="submit" disabled={saving}>
           {saving ? "Saving…" : "Save location"}
-        </button>
+        </Button>
       </div>
-      {status ? <p className={styles.status}>{status}</p> : null}
-      {error ? <p className={styles.error}>{error}</p> : null}
+      {status ? <p className="text-sm text-primary">{status}</p> : null}
+      {error ? <p className="text-sm text-destructive">{error}</p> : null}
     </form>
   );
 }

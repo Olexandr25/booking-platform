@@ -1,25 +1,12 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
+import { cn } from "./lib/cn";
 
 type SurfaceVariant = "platform" | "company" | "client";
 
-const variantStyles: Record<SurfaceVariant, CSSProperties> = {
-  platform: {
-    maxWidth: "72rem",
-    margin: "0 auto",
-    padding: "var(--bp-space-8) var(--bp-space-6)",
-  },
-  company: {
-    maxWidth: "28rem",
-    margin: "0 auto",
-    padding: "var(--bp-space-6) var(--bp-space-4)",
-    minHeight: "100dvh",
-  },
-  client: {
-    maxWidth: "28rem",
-    margin: "0 auto",
-    padding: "var(--bp-space-6) var(--bp-space-4)",
-    minHeight: "100dvh",
-  },
+const variantClass: Record<SurfaceVariant, string> = {
+  platform: "mx-auto max-w-6xl px-6 py-8",
+  company: "mx-auto min-h-dvh max-w-md px-4 py-6",
+  client: "mx-auto min-h-dvh max-w-md px-4 py-6",
 };
 
 export function SurfaceShell({
@@ -27,48 +14,29 @@ export function SurfaceShell({
   title,
   subtitle,
   children,
+  className,
 }: {
   variant: SurfaceVariant;
   title: string;
   subtitle?: string;
   children?: ReactNode;
+  className?: string;
 }) {
   return (
-    <main style={variantStyles[variant]}>
-      <p
-        style={{
-          margin: 0,
-          fontFamily: "var(--bp-font-sans)",
-          fontSize: "0.8125rem",
-          letterSpacing: "0.04em",
-          textTransform: "uppercase",
-          color: "var(--bp-color-ink-muted)",
-        }}
-      >
+    <main className={cn(variantClass[variant], className)}>
+      <p className="m-0 font-sans text-[0.8125rem] uppercase tracking-[0.04em] text-muted-foreground">
         Booking Platform
       </p>
       <h1
-        style={{
-          margin: "var(--bp-space-2) 0 var(--bp-space-3)",
-          fontFamily: "var(--bp-font-display)",
-          fontWeight: 560,
-          fontSize: variant === "platform" ? "2.5rem" : "2rem",
-          lineHeight: 1.15,
-          color: "var(--bp-color-ink)",
-        }}
+        className={cn(
+          "mb-3 mt-2 font-display font-medium leading-[1.15] text-foreground",
+          variant === "platform" ? "text-4xl" : "text-3xl",
+        )}
       >
         {title}
       </h1>
       {subtitle ? (
-        <p
-          style={{
-            margin: "0 0 var(--bp-space-8)",
-            fontFamily: "var(--bp-font-sans)",
-            fontSize: "1.05rem",
-            color: "var(--bp-color-ink-muted)",
-            maxWidth: "36rem",
-          }}
-        >
+        <p className="mb-8 mt-0 max-w-xl font-sans text-[1.05rem] text-muted-foreground">
           {subtitle}
         </p>
       ) : null}

@@ -28,5 +28,14 @@
     "magicLink": "Stuur mij een inloglink",
     "setPassword": "Wachtwoord instellen",
     "inviteHint": "Gebruik je uitnodiging om een wachtwoord in te stellen."
+  },
+  "nav": {
+    "home": { "full": "Home", "short": "Home" },
+    "profile": { "full": "Profiel", "short": "Profiel" },
+    "location": { "full": "Locatie", "short": "Loc." },
+    "services": { "full": "Diensten", "short": "Dienst" },
+    "staff": { "full": "Medewerkers", "short": "Medew." },
+    "availability": { "full": "Openingstijden", "short": "Tijden" },
+    "reviews": { "full": "Reviews", "short": "Reviews" }
   }
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import styles from "../company/forms.module.css";
+import { Button } from "@booking/ui";
 
 /** Copy an absolute deep link to the clipboard. */
 export function CopyLinkButton({
@@ -28,13 +28,14 @@ export function CopyLinkButton({
   }
 
   return (
-    <button
+    <Button
       type="button"
-      className={styles.buttonSecondary}
+      variant="secondary"
+      size="sm"
       onClick={() => void copy()}
       title={path}
     >
       {status ?? label}
-    </button>
+    </Button>
   );
 }

@@ -25,8 +25,17 @@
     "signIn": "Anmelden",
     "email": "E-Mail",
     "password": "Passwort",
-    "magicLink": "Anmeldelink per E-Mail",
-    "setPassword": "Passwort festlegen",
+    "magicLink": "Anmeldelink senden",
+    "setPassword": "Passwort setzen",
     "inviteHint": "Mit Einladungslink Passwort setzen und fortfahren."
+  },
+  "nav": {
+    "home": { "full": "Start", "short": "Start" },
+    "profile": { "full": "Profil", "short": "Profil" },
+    "location": { "full": "Standort", "short": "Ort" },
+    "services": { "full": "Leistungen", "short": "Lstg." },
+    "staff": { "full": "Personal", "short": "Pers." },
+    "availability": { "full": "Öffnungszeiten", "short": "Zeiten" },
+    "reviews": { "full": "Bewertungen", "short": "Bew." }
   }
 }

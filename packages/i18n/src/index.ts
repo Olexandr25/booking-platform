@@ -1,4 +1,10 @@
 export { locales, defaultLocale, localeLabels, type AppLocale } from "./locales";
+export {
+  abbreviateLabel,
+  resolveLabelPair,
+  truncateLabel,
+  type LabelPair,
+} from "./abbrev";
 
 import en from "./messages/en.json";
 import uk from "./messages/uk.json";

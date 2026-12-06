@@ -1,5 +1,5 @@
 :root {
-  /* Surfaces share one free-MVP palette — no purple-default look */
+  /* Surfaces share one free-MVP palette — teal/paper, no purple-default look */
   --bp-color-ink: #14211b;
   --bp-color-ink-muted: #3d4f46;
   --bp-color-paper: #f7f4ef;
@@ -24,4 +24,24 @@
   --bp-space-12: 3rem;
 
   --bp-shadow-soft: 0 1px 0 rgba(20, 33, 27, 0.04);
+
+  /* shadcn/ui theme tokens (HSL channels) mapped to the same palette */
+  --background: 40 33% 96%;
+  --foreground: 152 24% 10%;
+  --card: 40 60% 99%;
+  --card-foreground: 152 24% 10%;
+  --primary: 169 75% 24%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 40 30% 94%;
+  --secondary-foreground: 152 24% 10%;
+  --muted: 40 20% 92%;
+  --muted-foreground: 152 12% 28%;
+  --accent: 162 40% 90%;
+  --accent-foreground: 169 75% 18%;
+  --destructive: 0 56% 39%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 38 18% 80%;
+  --input: 38 18% 80%;
+  --ring: 169 75% 24%;
+  --radius: 0.625rem;
 }

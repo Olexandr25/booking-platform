@@ -28,5 +28,14 @@
     "magicLink": "Enviarme un enlace de acceso",
     "setPassword": "Establecer contraseña",
     "inviteHint": "Usa tu invitación para establecer la contraseña y continuar."
+  },
+  "nav": {
+    "home": { "full": "Inicio", "short": "Inicio" },
+    "profile": { "full": "Perfil", "short": "Perfil" },
+    "location": { "full": "Ubicación", "short": "Ubic." },
+    "services": { "full": "Servicios", "short": "Serv." },
+    "staff": { "full": "Personal", "short": "Pers." },
+    "availability": { "full": "Horario", "short": "Horas" },
+    "reviews": { "full": "Reseñas", "short": "Res." }
   }
 }

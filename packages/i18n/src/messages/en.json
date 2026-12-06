@@ -28,5 +28,14 @@
     "magicLink": "Email me a sign-in link",
     "setPassword": "Set password",
     "inviteHint": "Use your invite link to set a password and continue."
+  },
+  "nav": {
+    "home": { "full": "Home", "short": "Home" },
+    "profile": { "full": "Profile", "short": "Profile" },
+    "location": { "full": "Location", "short": "Loc." },
+    "services": { "full": "Services", "short": "Svc" },
+    "staff": { "full": "Staff", "short": "Staff" },
+    "availability": { "full": "Hours", "short": "Hours" },
+    "reviews": { "full": "Reviews", "short": "Reviews" }
   }
 }

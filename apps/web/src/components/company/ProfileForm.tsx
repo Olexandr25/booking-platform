@@ -2,7 +2,16 @@
 
 import { useState } from "react";
 import type { CompanyRecord } from "@/lib/data/types";
-import styles from "./forms.module.css";
+import {
+  Button,
+  Input,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@booking/ui";
 
 const locales = ["en", "uk", "de", "es", "fr", "nl"] as const;
 
@@ -36,50 +45,56 @@ export function ProfileForm({ initial }: { initial: CompanyRecord }) {
   }
 
   return (
-    <form className={styles.stack} onSubmit={onSubmit}>
-      <div className={styles.field}>
-        <label htmlFor="company-name">Company name</label>
-        <input
+    <form className="grid gap-3.5" onSubmit={onSubmit}>
+      <div className="grid gap-1.5">
+        <Label htmlFor="company-name">Company name</Label>
+        <Input
           id="company-name"
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
         />
       </div>
-      <div className={styles.field}>
-        <label htmlFor="company-slug">Public slug</label>
-        <input
+      <div className="grid gap-1.5">
+        <Label htmlFor="company-slug">Public slug</Label>
+        <Input
           id="company-slug"
           value={slug}
           onChange={(e) => setSlug(e.target.value)}
           pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
           required
         />
-        <p className={styles.muted}>Booking link: /book/{slug || "…"}</p>
+        <p className="text-sm text-muted-foreground">
+          Booking link: /book/{slug || "…"}
+        </p>
       </div>
-      <div className={styles.field}>
-        <label htmlFor="company-locale">Default locale</label>
-        <select
-          id="company-locale"
+      <div className="grid gap-1.5">
+        <Label htmlFor="company-locale">Default locale</Label>
+        <Select
           value={defaultLocale}
-          onChange={(e) =>
-            setDefaultLocale(e.target.value as CompanyRecord["defaultLocale"])
+          onValueChange={(value) =>
+            setDefaultLocale(value as CompanyRecord["defaultLocale"])
           }
         >
-          {locales.map((locale) => (
-            <option key={locale} value={locale}>
-              {locale}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger id="company-locale">
+            <SelectValue placeholder="Locale" />
+          </SelectTrigger>
+          <SelectContent>
+            {locales.map((locale) => (
+              <SelectItem key={locale} value={locale}>
+                {locale}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
-      <div className={styles.actions}>
-        <button className={styles.button} type="submit" disabled={saving}>
+      <div className="flex flex-wrap gap-2 pt-1">
+        <Button type="submit" disabled={saving}>
           {saving ? "Saving…" : "Save profile"}
-        </button>
+        </Button>
       </div>
-      {status ? <p className={styles.status}>{status}</p> : null}
-      {error ? <p className={styles.error}>{error}</p> : null}
+      {status ? <p className="text-sm text-primary">{status}</p> : null}
+      {error ? <p className="text-sm text-destructive">{error}</p> : null}
     </form>
   );
 }

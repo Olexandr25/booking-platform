@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { Button, Card, CardContent, Input, Label } from "@booking/ui";
 
 type Mode = "sign-in" | "register";
 
@@ -97,97 +98,104 @@ export function AuthForms({
   }
 
   return (
-    <div className="placeholder-panel">
-      <div style={{ display: "flex", gap: "0.75rem", marginBottom: "1rem" }}>
-        <button
-          type="button"
-          disabled={busy || mode === "sign-in"}
-          onClick={() => setMode("sign-in")}
-        >
-          Sign in
-        </button>
-        <button
-          type="button"
-          disabled={busy || mode === "register"}
-          onClick={() => setMode("register")}
-        >
-          Register
-        </button>
-      </div>
+    <Card>
+      <CardContent className="space-y-4 pt-6">
+        <div className="flex gap-2">
+          <Button
+            type="button"
+            variant={mode === "sign-in" ? "default" : "secondary"}
+            disabled={busy || mode === "sign-in"}
+            onClick={() => setMode("sign-in")}
+          >
+            Sign in
+          </Button>
+          <Button
+            type="button"
+            variant={mode === "register" ? "default" : "secondary"}
+            disabled={busy || mode === "register"}
+            onClick={() => setMode("register")}
+          >
+            Register
+          </Button>
+        </div>
 
-      <form onSubmit={submitPassword}>
-        {mode === "register" ? (
-          <label style={{ display: "grid", gap: "0.35rem", marginBottom: "0.75rem" }}>
-            <span>Name</span>
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              name="name"
-              autoComplete="name"
-              style={{ padding: "0.55rem 0.65rem" }}
+        <form className="space-y-4" onSubmit={submitPassword}>
+          {mode === "register" ? (
+            <div className="space-y-2">
+              <Label htmlFor="auth-name">Name</Label>
+              <Input
+                id="auth-name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                name="name"
+                autoComplete="name"
+              />
+            </div>
+          ) : null}
+          <div className="space-y-2">
+            <Label htmlFor="auth-email">Email</Label>
+            <Input
+              id="auth-email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
             />
-          </label>
-        ) : null}
-        <label style={{ display: "grid", gap: "0.35rem", marginBottom: "0.75rem" }}>
-          <span>Email</span>
-          <input
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            name="email"
-            type="email"
-            required
-            autoComplete="email"
-            style={{ padding: "0.55rem 0.65rem" }}
-          />
-        </label>
-        <label style={{ display: "grid", gap: "0.35rem", marginBottom: "1rem" }}>
-          <span>Password</span>
-          <input
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            name="password"
-            type="password"
-            required
-            minLength={8}
-            autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
-            style={{ padding: "0.55rem 0.65rem" }}
-          />
-        </label>
-        <button type="submit" disabled={busy}>
-          {mode === "sign-in" ? "Sign in" : "Create account"}
-        </button>
-      </form>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="auth-password">Password</Label>
+            <Input
+              id="auth-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              name="password"
+              type="password"
+              required
+              minLength={8}
+              autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
+            />
+          </div>
+          <Button type="submit" disabled={busy}>
+            {mode === "sign-in" ? "Sign in" : "Create account"}
+          </Button>
+        </form>
 
-      <p style={{ marginTop: "1rem" }}>
-        <button type="button" disabled={busy || !email} onClick={sendMagicLink}>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={busy || !email}
+          onClick={sendMagicLink}
+        >
           Email me a sign-in link
-        </button>
-      </p>
+        </Button>
 
-      {demoHints ? (
-        <p style={{ marginTop: "1rem", fontSize: "0.9rem", opacity: 0.85 }}>
-          Memory-mock demos: {demoHints.platformEmail} /{" "}
-          {demoHints.companyOwnerEmail} — password{" "}
-          <code>{demoHints.password}</code>
-        </p>
-      ) : null}
+        {demoHints ? (
+          <p className="text-sm text-muted-foreground">
+            Memory-mock demos: {demoHints.platformEmail} /{" "}
+            {demoHints.companyOwnerEmail} — password{" "}
+            <code>{demoHints.password}</code>
+          </p>
+        ) : null}
 
-      {error ? (
-        <p style={{ marginTop: "1rem", color: "crimson" }} role="alert">
-          {error}
-        </p>
-      ) : null}
-      {message ? (
-        <p style={{ marginTop: "1rem" }} role="status">
-          {message}
-        </p>
-      ) : null}
-      {magicPath ? (
-        <p style={{ marginTop: "0.5rem" }}>
-          Dev link: <a href={magicPath}>{magicPath}</a>
-        </p>
-      ) : null}
-    </div>
+        {error ? (
+          <p className="text-sm text-destructive" role="alert">
+            {error}
+          </p>
+        ) : null}
+        {message ? (
+          <p className="text-sm text-muted-foreground" role="status">
+            {message}
+          </p>
+        ) : null}
+        {magicPath ? (
+          <p className="text-sm">
+            Dev link: <a href={magicPath}>{magicPath}</a>
+          </p>
+        ) : null}
+      </CardContent>
+    </Card>
   );
 }
 
@@ -237,32 +245,38 @@ export function SetPasswordForm({ token }: { token?: string }) {
   }
 
   return (
-    <form className="placeholder-panel" onSubmit={onSubmit}>
-      <h2>Invite / magic link</h2>
-      <p style={{ marginBottom: "1rem" }}>
-        Token present: {token ? "yes" : "no"}
-      </p>
-      <label style={{ display: "grid", gap: "0.35rem", marginBottom: "1rem" }}>
-        <span>New password</span>
-        <input
-          name="password"
-          type="password"
-          required
-          minLength={8}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          autoComplete="new-password"
-          style={{ padding: "0.55rem" }}
-        />
-      </label>
-      <button type="submit" disabled={busy || !token}>
-        Set password
-      </button>
-      {error ? (
-        <p style={{ marginTop: "1rem", color: "crimson" }} role="alert">
-          {error}
-        </p>
-      ) : null}
-    </form>
+    <Card>
+      <CardContent className="space-y-4 pt-6">
+        <div>
+          <h2 className="font-display text-xl font-medium">Invite / magic link</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Token present: {token ? "yes" : "no"}
+          </p>
+        </div>
+        <form className="space-y-4" onSubmit={onSubmit}>
+          <div className="space-y-2">
+            <Label htmlFor="set-password">New password</Label>
+            <Input
+              id="set-password"
+              name="password"
+              type="password"
+              required
+              minLength={8}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="new-password"
+            />
+          </div>
+          <Button type="submit" disabled={busy || !token}>
+            Set password
+          </Button>
+          {error ? (
+            <p className="text-sm text-destructive" role="alert">
+              {error}
+            </p>
+          ) : null}
+        </form>
+      </CardContent>
+    </Card>
   );
 }
