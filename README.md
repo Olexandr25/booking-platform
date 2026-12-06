@@ -148,7 +148,7 @@ Email+password sign-in/register; invite/magic link → `/auth/set-password`. Ses
 
 ## Email outbox + cron
 
-`/api/jobs/drain-outbox` (hourly in `vercel.json`): auto-suspend past end date, then drain due outbox rows via Resend or stdout log. Optional `CRON_SECRET`.
+`/api/jobs/drain-outbox` (daily at 03:00 UTC in `vercel.json`): auto-suspend past end date, then drain due outbox rows via Resend or stdout log. Optional `CRON_SECRET`.
 
 ## Subscription gate (locked)
 

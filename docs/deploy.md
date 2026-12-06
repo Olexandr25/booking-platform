@@ -88,7 +88,7 @@ Client booking: `/book/demo-salon`. Re-running seed is safe (`onConflictDoNothin
    - `/book/demo-salon`
    - `/app` (sign in as owner)
    - `/platform`
-3. Cron: hourly `/api/jobs/drain-outbox` (see `apps/web/vercel.json`). Ensure `CRON_SECRET` matches the route’s bearer check.
+3. Cron: daily at 03:00 UTC `/api/jobs/drain-outbox` (see `apps/web/vercel.json`). Ensure `CRON_SECRET` matches the route’s bearer check.
 
 ### F. Optional Resend
 
