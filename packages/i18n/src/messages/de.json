@@ -1,0 +1,41 @@
+{
+  "common": {
+    "appName": "Buchungsplattform",
+    "loading": "Laden…",
+    "continue": "Weiter",
+    "back": "Zurück",
+    "save": "Speichern",
+    "cancel": "Abbrechen"
+  },
+  "surfaces": {
+    "platform": {
+      "title": "Plattform",
+      "subtitle": "Firmen, Trials und Abos verwalten."
+    },
+    "company": {
+      "title": "Unternehmen",
+      "subtitle": "Leistungen, Personal und Termine."
+    },
+    "client": {
+      "title": "Buchen",
+      "subtitle": "Leistungen wählen und Zeit buchen."
+    }
+  },
+  "auth": {
+    "signIn": "Anmelden",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "magicLink": "Anmeldelink senden",
+    "setPassword": "Passwort setzen",
+    "inviteHint": "Mit Einladungslink Passwort setzen und fortfahren."
+  },
+  "nav": {
+    "home": { "full": "Start", "short": "Start" },
+    "profile": { "full": "Profil", "short": "Profil" },
+    "location": { "full": "Standorte", "short": "Orte" },
+    "services": { "full": "Leistungen", "short": "Lstg." },
+    "staff": { "full": "Personal", "short": "Pers." },
+    "availability": { "full": "Öffnungszeiten", "short": "Zeiten" },
+    "reviews": { "full": "Bewertungen", "short": "Bew." }
+  }
+}

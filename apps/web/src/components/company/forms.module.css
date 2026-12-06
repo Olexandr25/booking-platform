@@ -1,0 +1,119 @@
+.stack {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.field label {
+  font-size: 0.85rem;
+  color: var(--bp-color-ink-muted);
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 0.65rem 0.7rem;
+  border: 1px solid var(--bp-color-line);
+  border-radius: var(--bp-radius-sm);
+  background: var(--bp-color-paper-elevated);
+  font: inherit;
+  color: var(--bp-color-ink);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.button,
+.buttonSecondary,
+.buttonDanger {
+  appearance: none;
+  border-radius: var(--bp-radius-sm);
+  padding: 0.6rem 0.9rem;
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.button {
+  background: var(--bp-color-accent);
+  color: white;
+}
+
+.buttonSecondary {
+  background: var(--bp-color-paper-elevated);
+  border-color: var(--bp-color-line);
+  color: var(--bp-color-ink);
+}
+
+.buttonDanger {
+  background: transparent;
+  border-color: #e2b4b4;
+  color: var(--bp-color-danger);
+}
+
+.button:disabled,
+.buttonSecondary:disabled,
+.buttonDanger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.listItem {
+  border: 1px solid var(--bp-color-line);
+  border-radius: var(--bp-radius-md);
+  background: var(--bp-color-paper-elevated);
+  padding: 0.85rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.muted {
+  color: var(--bp-color-ink-muted);
+  font-size: 0.9rem;
+}
+
+.status {
+  font-size: 0.875rem;
+  color: var(--bp-color-accent);
+}
+
+.error {
+  font-size: 0.875rem;
+  color: var(--bp-color-danger);
+}
+
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.chip {
+  border: 1px solid var(--bp-color-line);
+  border-radius: var(--bp-radius-sm);
+  padding: 0.35rem 0.55rem;
+  font-size: 0.85rem;
+  background: var(--bp-color-paper);
+}
+
+.chipActive {
+  border-color: var(--bp-color-accent);
+  background: var(--bp-color-accent-soft);
+}

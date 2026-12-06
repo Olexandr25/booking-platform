@@ -1,0 +1,41 @@
+{
+  "common": {
+    "appName": "Booking Platform",
+    "loading": "Loading…",
+    "continue": "Continue",
+    "back": "Back",
+    "save": "Save",
+    "cancel": "Cancel"
+  },
+  "surfaces": {
+    "platform": {
+      "title": "Platform",
+      "subtitle": "Operate companies, trials, and subscriptions."
+    },
+    "company": {
+      "title": "Company",
+      "subtitle": "Manage services, staff, and bookings."
+    },
+    "client": {
+      "title": "Book",
+      "subtitle": "Choose services and pick a time."
+    }
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "magicLink": "Email me a sign-in link",
+    "setPassword": "Set password",
+    "inviteHint": "Use your invite link to set a password and continue."
+  },
+  "nav": {
+    "home": { "full": "Home", "short": "Home" },
+    "profile": { "full": "Profile", "short": "Profile" },
+    "location": { "full": "Locations", "short": "Loc." },
+    "services": { "full": "Services", "short": "Svc" },
+    "staff": { "full": "Staff", "short": "Staff" },
+    "availability": { "full": "Hours", "short": "Hours" },
+    "reviews": { "full": "Reviews", "short": "Reviews" }
+  }
+}
