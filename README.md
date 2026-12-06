@@ -1,6 +1,6 @@
 # Booking Platform
 
-Industry-agnostic booking SaaS (free-MVP scaffold). One Next.js app, path-based surfaces, zero paid-infra bias.
+Industry-agnostic booking SaaS (free-MVP). One Next.js monorepo, path-based surfaces, zero paid-infra bias. Client UI state uses **Zustand** (not Redux). APIs are **Next.js Route Handlers** (no Nest.js).
 
 | Surface | Path | UX |
 |---------|------|----|
@@ -8,25 +8,23 @@ Industry-agnostic booking SaaS (free-MVP scaffold). One Next.js app, path-based 
 | Company | `/app` | phone/tablet-first |
 | Client | `/book` | phone/tablet-first |
 
-Product / architecture locks live in the project store (`booking-architecture.md`, `booking-platform.plan.md`). This repo is scaffold + schema + routing shells — **not** full business logic yet.
-
 ## Stack (free tier)
 
 - **App:** Next.js App Router (TypeScript) on [Vercel Hobby](https://vercel.com)
-- **DB:** Postgres via [Neon](https://neon.tech) free (or Supabase free)
+- **DB:** Postgres via [Neon](https://neon.tech) free (or local Postgres) — **not SQLite**
 - **ORM:** Drizzle (`packages/db`)
-- **Email:** [Resend](https://resend.com) free tier (`RESEND_API_KEY`)
-- **i18n:** EN / UK / DE / ES / FR / NL (`packages/i18n` + next-intl)
+- **Client state:** Zustand
+- **Email:** [Resend](https://resend.com) free tier
+- **i18n:** EN / UK / DE / ES / FR / NL
 - **Validation:** Zod (`packages/domain`)
-- **Auth (stubs):** email+password **or** invite/magic link → set password
 
-Jobs (later): Vercel Cron + Postgres email outbox — **no Redis** in phase 1.
+Jobs later: Vercel Cron + Postgres outbox — **no Redis** in phase 1.
 
 ## Monorepo layout
 
 ```
 apps/web/                 Next.js — /platform, /app, /book, /api
-packages/db/              Drizzle schema + client
+packages/db/              Drizzle schema, client, seed
 packages/domain/          Zod schemas / types
 packages/i18n/            Locale messages
 packages/ui/              Design tokens + SurfaceShell
@@ -36,76 +34,84 @@ packages/ui/              Design tokens + SurfaceShell
 
 - Node.js 20+
 - [pnpm](https://pnpm.io) 9+
-- A Postgres database (local or Neon)
+- Optional: Neon/Postgres (`DATABASE_URL`)
 
 ## Local setup
 
 ```bash
 pnpm install
 cp .env.example .env.local
-# edit DATABASE_URL, AUTH_SECRET, RESEND_API_KEY as needed
+# DATABASE_URL optional — omit to use memory-mock demo data
 
 pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
 
+### Data modes
+
+| Mode | When | Notes |
+|------|------|--------|
+| **memory-mock** | `DATABASE_URL` unset | In-process demo company (`demo-salon`). Marked in UI + `/api/health`. Keeps typecheck/build green in CI without a DB. |
+| **postgres** | `DATABASE_URL` set | Real Drizzle queries against Neon/local Postgres. |
+
+There is **no SQLite** path — schema is Postgres-only. For free local DB use Neon (or Docker Postgres).
+
+### Seed (Postgres)
+
+```bash
+# after migrations
+pnpm db:generate
+pnpm db:migrate
+pnpm db:seed
+```
+
+Seed creates slug `demo-salon` with trial subscription (18 days), services, staff, and sample hours.
+
 | URL | Purpose |
 |-----|---------|
 | `/` | Surface picker |
-| `/platform` | Platform placeholder |
-| `/app` | Company placeholder |
-| `/book` | Client placeholder |
-| `/book/{slug}` | Public booking link shell |
-| `/auth/set-password` | Invite / magic-link set-password shell |
-| `/api/health` | Liveness JSON |
-
-### Database migrations (when ready)
-
-```bash
-# requires DATABASE_URL
-pnpm db:generate
-pnpm db:migrate
-pnpm db:studio
-```
-
-Schema stubs cover: Company, Location (many / one active), User + roles/memberships, invitations & magic links, Service/Category, Staff + availability, Booking + booking_items (multi-service), Subscription (trial 18d + end date), Consent texts/snapshots, email outbox.
+| `/app` | Company home |
+| `/app/profile` | Edit company profile |
+| `/app/location` | Edit active location |
+| `/app/services` | Categories + services CRUD |
+| `/app/staff` | Staff list + service links |
+| `/app/availability` | Weekly hours + blockouts |
+| `/book/demo-salon` | Client flow: services → staff\|any |
+| `/api/health` | Liveness + data mode |
+| `/api/company/*` | Company Route Handlers |
+| `/api/book/[slug]` | Public catalog |
+| `/api/book/[slug]/create` | Create booking stub + **subscription gate** |
 
 ## Environment variables
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `DATABASE_URL` | yes (for DB) | Postgres connection string (Neon recommended) |
-| `AUTH_SECRET` | yes (for auth) | Long random secret for session cookies |
-| `AUTH_URL` / `NEXT_PUBLIC_APP_URL` | recommended | App origin (`http://localhost:3000` locally) |
+| `DATABASE_URL` | for Postgres | Neon/local Postgres URL; omit for memory-mock |
+| `DEMO_COMPANY_ID` | optional | Company context until auth exists |
+| `AUTH_SECRET` | for auth | Long random secret for session cookies |
+| `AUTH_URL` / `NEXT_PUBLIC_APP_URL` | recommended | App origin |
 | `RESEND_API_KEY` | for email | Resend API key |
-| `EMAIL_FROM` | for email | From address (Resend onboarding domain works on free tier) |
+| `EMAIL_FROM` | for email | From address |
 
-See `.env.example`.
+## Subscription gate (locked)
+
+If subscription status is `suspended` or `access_denied`, **new bookings are blocked** with a clear API/UI error. Existing future bookings are **not** auto-cancelled.
 
 ## Deploy: Vercel + Neon (free path)
 
-1. Create a **Neon** project (prefer EU region if available) → copy connection string.
-2. Push this repo → import into **Vercel** (Hobby).
-3. Set Root / install: monorepo defaults in `vercel.json` (`pnpm install`, build `@booking/web`).
-4. Add env vars in Vercel: `DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL`, `NEXT_PUBLIC_APP_URL`, `RESEND_API_KEY`, `EMAIL_FROM`.
-5. Deploy. Run migrations once (`pnpm db:migrate` against Neon) before using APIs.
-6. Create a Resend account; start with `onboarding@resend.dev` until a domain is verified.
-
-No paid add-ons required for the sellable free MVP path.
+1. Create a **Neon** project (prefer EU) → copy connection string.
+2. Import repo into **Vercel** Hobby.
+3. Env: `DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL`, `NEXT_PUBLIC_APP_URL`, `RESEND_*`.
+4. Migrate + seed once, then deploy.
 
 ## Auth stubs
 
-Implemented as **stubs only** under `apps/web/src/lib/auth` and `/api/auth/*`:
+Still stubs under `apps/web/src/lib/auth` and `/api/auth/*`. Company APIs currently use demo company context (`DEMO_COMPANY_ID` / fixed demo UUID) until sessions land.
 
-- `POST /api/auth/sign-in` — email + password → session (501)
-- `POST /api/auth/magic-link` — email magic link (501)
-- `POST /api/auth/set-password` — redeem invite/magic token + set password (501)
-- UI shells: `/platform/sign-in`, `/app/sign-in`, `/auth/set-password`
+## Out of scope (this MVP track)
 
-## What’s intentionally not built yet
-
-Full RBAC, slot engine, anti-overbook, subscription cron, Resend drain, and real password hashing. Next slices: `mvp-platform` → `mvp-company` → `mvp-client`.
+Nest.js, Redis, SMS, Stripe, white-label, multi-location UI, slot engine / anti-overbook persistence.
 
 ## License
 
