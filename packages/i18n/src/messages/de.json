@@ -32,7 +32,7 @@
   "nav": {
     "home": { "full": "Start", "short": "Start" },
     "profile": { "full": "Profil", "short": "Profil" },
-    "location": { "full": "Standort", "short": "Ort" },
+    "location": { "full": "Standorte", "short": "Orte" },
     "services": { "full": "Leistungen", "short": "Lstg." },
     "staff": { "full": "Personal", "short": "Pers." },
     "availability": { "full": "Öffnungszeiten", "short": "Zeiten" },

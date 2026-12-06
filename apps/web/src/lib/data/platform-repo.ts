@@ -85,6 +85,18 @@ function emptyCompanyBundle(input: {
       createdAt: now,
       updatedAt: now,
     },
+    locations: [
+      {
+        id: input.locationId,
+        companyId: input.companyId,
+        name: "Main location",
+        address: null,
+        timezone: "Europe/Kyiv",
+        isActive: true,
+        createdAt: now,
+        updatedAt: now,
+      },
+    ],
     categories: [],
     services: [],
     staff: [],

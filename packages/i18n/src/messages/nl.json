@@ -32,7 +32,7 @@
   "nav": {
     "home": { "full": "Home", "short": "Home" },
     "profile": { "full": "Profiel", "short": "Profiel" },
-    "location": { "full": "Locatie", "short": "Loc." },
+    "location": { "full": "Locaties", "short": "Loc." },
     "services": { "full": "Diensten", "short": "Dienst" },
     "staff": { "full": "Medewerkers", "short": "Medew." },
     "availability": { "full": "Openingstijden", "short": "Tijden" },

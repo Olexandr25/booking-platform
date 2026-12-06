@@ -32,7 +32,7 @@
   "nav": {
     "home": { "full": "Головна", "short": "Головна" },
     "profile": { "full": "Профіль", "short": "Профіль" },
-    "location": { "full": "Локація", "short": "Лок." },
+    "location": { "full": "Локації", "short": "Лок." },
     "services": { "full": "Послуги", "short": "Посл." },
     "staff": { "full": "Персонал", "short": "Перс." },
     "availability": { "full": "Години", "short": "Години" },

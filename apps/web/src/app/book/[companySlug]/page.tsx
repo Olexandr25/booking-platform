@@ -63,9 +63,15 @@ export default async function BookCompanyPage({ params, searchParams }: Props) {
           companySlug={bundle.company.slug}
           companyName={bundle.company.name}
           timezone={bundle.location.timezone}
-          categories={bundle.categories}
-          services={bundle.services.filter((s) => s.isActive)}
-          staff={bundle.staff.filter((s) => s.isActive)}
+          categories={bundle.categories.filter(
+            (c) => c.locationId === bundle.location.id,
+          )}
+          services={bundle.services.filter(
+            (s) => s.isActive && s.locationId === bundle.location.id,
+          )}
+          staff={bundle.staff.filter(
+            (s) => s.isActive && s.locationId === bundle.location.id,
+          )}
           consent={consent}
           acceptsNewBookings={gate.allowed}
           bookingBlockedMessage={gate.allowed ? null : gate.message}

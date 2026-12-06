@@ -28,13 +28,18 @@ export async function GET(
       defaultLocale: bundle.company.defaultLocale,
     },
     location: {
+      id: bundle.location.id,
       name: bundle.location.name,
       timezone: bundle.location.timezone,
       address: bundle.location.address,
     },
     categories: bundle.categories,
-    services: bundle.services.filter((s) => s.isActive),
-    staff: bundle.staff.filter((s) => s.isActive),
+    services: bundle.services.filter(
+      (s) => s.isActive && s.locationId === bundle.location.id,
+    ),
+    staff: bundle.staff.filter(
+      (s) => s.isActive && s.locationId === bundle.location.id,
+    ),
     consent,
     acceptsNewBookings: gate.allowed,
     bookingBlocked: gate.allowed

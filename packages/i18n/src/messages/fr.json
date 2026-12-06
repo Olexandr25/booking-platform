@@ -32,7 +32,7 @@
   "nav": {
     "home": { "full": "Accueil", "short": "Accueil" },
     "profile": { "full": "Profil", "short": "Profil" },
-    "location": { "full": "Lieu", "short": "Lieu" },
+    "location": { "full": "Lieux", "short": "Lieux" },
     "services": { "full": "Services", "short": "Serv." },
     "staff": { "full": "Personnel", "short": "Pers." },
     "availability": { "full": "Horaires", "short": "Heures" },

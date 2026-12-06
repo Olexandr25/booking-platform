@@ -18,7 +18,7 @@ export default async function CompanyStaffPage() {
     <SurfaceShell
       variant="company"
       title="Staff"
-      subtitle="People who deliver services at the active location."
+      subtitle={`People who deliver services at ${bundle.location.name}.`}
     >
       <DataModeBanner />
       <AppNav current="/app/staff" />

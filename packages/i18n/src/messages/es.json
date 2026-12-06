@@ -32,7 +32,7 @@
   "nav": {
     "home": { "full": "Inicio", "short": "Inicio" },
     "profile": { "full": "Perfil", "short": "Perfil" },
-    "location": { "full": "Ubicación", "short": "Ubic." },
+    "location": { "full": "Ubicaciones", "short": "Ubic." },
     "services": { "full": "Servicios", "short": "Serv." },
     "staff": { "full": "Personal", "short": "Pers." },
     "availability": { "full": "Horario", "short": "Horas" },

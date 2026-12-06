@@ -37,6 +37,28 @@ export function createDemoBundle(): CompanyBundle {
       createdAt: now,
       updatedAt: now,
     },
+    locations: [
+      {
+        id: DEMO.locationId,
+        companyId: DEMO.companyId,
+        name: "Main studio",
+        address: "1 Demo Street, Kyiv",
+        timezone: "Europe/Kyiv",
+        isActive: true,
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: DEMO.locationSecondaryId,
+        companyId: DEMO.companyId,
+        name: "Podil studio",
+        address: "12 Sahaydachnoho St, Kyiv",
+        timezone: "Europe/Kyiv",
+        isActive: false,
+        createdAt: now,
+        updatedAt: now,
+      },
+    ],
     categories: [
       {
         id: DEMO.categoryCutId,

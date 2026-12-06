@@ -148,7 +148,10 @@ export type EmailOutboxRecord = {
 
 export type CompanyBundle = {
   company: CompanyRecord;
+  /** Currently active location (exactly one per company in UI). */
   location: LocationRecord;
+  /** All locations for the company (active + inactive). */
+  locations: LocationRecord[];
   categories: CategoryRecord[];
   services: ServiceRecord[];
   staff: StaffRecord[];

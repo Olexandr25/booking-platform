@@ -18,7 +18,7 @@ export default async function CompanyAvailabilityPage() {
     <SurfaceShell
       variant="company"
       title="Availability"
-      subtitle="Weekly hours and full-day blockouts."
+      subtitle={`Weekly hours and blockouts for ${bundle.location.name}.`}
     >
       <DataModeBanner />
       <AppNav current="/app/availability" />

@@ -18,7 +18,7 @@ export default async function CompanyServicesPage() {
     <SurfaceShell
       variant="company"
       title="Services"
-      subtitle="Categories and services (display prices only)."
+      subtitle={`Categories and services for ${bundle.location.name} (display prices only).`}
     >
       <DataModeBanner />
       <AppNav current="/app/services" />

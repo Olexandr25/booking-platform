@@ -16,11 +16,13 @@ import {
   subscriptions,
 } from "@booking/db/schema";
 import type {
+  ActivateLocationInput,
   AvailabilityBlockoutInput,
   AvailabilityRuleInput,
   UpdateActiveLocationInput,
   UpdateCompanyProfileInput,
   UpsertCategoryInput,
+  UpsertLocationInput,
   UpsertServiceInput,
   UpsertStaffInput,
 } from "@booking/domain";
@@ -84,6 +86,55 @@ function mapLocation(row: typeof locations.$inferSelect): LocationRecord {
   };
 }
 
+/** Resolve the active location; fall back to first if flags are inconsistent. */
+export function resolveActiveLocation(
+  all: LocationRecord[],
+): LocationRecord | null {
+  if (all.length === 0) return null;
+  return all.find((loc) => loc.isActive) ?? all[0] ?? null;
+}
+
+/**
+ * Company editors + public book use one active location at a time.
+ * Keep full `locations` list; scope location-owned entities to the active id.
+ */
+export function scopeBundleToActiveLocation(
+  bundle: CompanyBundle,
+): CompanyBundle {
+  const active =
+    resolveActiveLocation(bundle.locations) ??
+    bundle.location ??
+    null;
+  if (!active) return bundle;
+  const locationId = active.id;
+  return {
+    ...bundle,
+    location: { ...active, isActive: true },
+    locations: bundle.locations.map((loc) => ({
+      ...loc,
+      isActive: loc.id === locationId,
+    })),
+    categories: bundle.categories.filter((c) => c.locationId === locationId),
+    services: bundle.services.filter((s) => s.locationId === locationId),
+    staff: bundle.staff.filter((s) => s.locationId === locationId),
+    rules: bundle.rules.filter((r) => r.locationId === locationId),
+    blockouts: bundle.blockouts.filter((b) => b.locationId === locationId),
+    bookings: bundle.bookings.filter((b) => b.locationId === locationId),
+  };
+}
+
+function syncActiveLocationPointer(store: CompanyBundle): void {
+  const active = resolveActiveLocation(store.locations);
+  if (!active) {
+    throw new Error("Company has no locations");
+  }
+  store.location = { ...active, isActive: true };
+  store.locations = store.locations.map((loc) => ({
+    ...loc,
+    isActive: loc.id === active.id,
+  }));
+}
+
 function mapSubscription(
   row: typeof subscriptions.$inferSelect,
 ): SubscriptionRecord {
@@ -145,15 +196,15 @@ async function loadPostgresBundleByCompanyId(
     .limit(1);
   if (!companyRow) return null;
 
-  const [locationRow] = await db
+  const locationRows = await db
     .select()
     .from(locations)
-    .where(
-      and(eq(locations.companyId, companyId), eq(locations.isActive, true)),
-    )
-    .limit(1);
+    .where(eq(locations.companyId, companyId))
+    .orderBy(asc(locations.name));
 
-  if (!locationRow) {
+  const allLocations = locationRows.map(mapLocation);
+  const activeLocation = resolveActiveLocation(allLocations);
+  if (!activeLocation) {
     throw new Error("Active location missing for company");
   }
 
@@ -223,9 +274,13 @@ async function loadPostgresBundleByCompanyId(
 
   const outboxRows = await db.select().from(emailOutbox).limit(100);
 
-  return {
+  const full: CompanyBundle = {
     company: mapCompany(companyRow),
-    location: mapLocation(locationRow),
+    location: { ...activeLocation, isActive: true },
+    locations: allLocations.map((loc) => ({
+      ...loc,
+      isActive: loc.id === activeLocation.id,
+    })),
     categories: categoryRows.map(
       (row): CategoryRecord => ({
         id: row.id,
@@ -343,6 +398,8 @@ async function loadPostgresBundleByCompanyId(
         }),
       ),
   };
+
+  return scopeBundleToActiveLocation(full);
 }
 
 export async function getCompanyContextId(): Promise<string> {
@@ -362,7 +419,7 @@ export async function getCompanyBundle(
   const id = companyId ?? (await getCompanyContextId());
   if (isMemoryMockMode()) {
     const store = getMemoryBundleById(id);
-    return store ? structuredClone(store) : null;
+    return store ? scopeBundleToActiveLocation(structuredClone(store)) : null;
   }
   return loadPostgresBundleByCompanyId(id);
 }
@@ -372,7 +429,7 @@ export async function getCompanyBundleBySlug(
 ): Promise<CompanyBundle | null> {
   if (isMemoryMockMode()) {
     const store = getMemoryBundleBySlug(slug);
-    return store ? structuredClone(store) : null;
+    return store ? scopeBundleToActiveLocation(structuredClone(store)) : null;
   }
 
   const db = getDb();
@@ -421,7 +478,8 @@ export async function updateActiveLocation(
 
   if (isMemoryMockMode()) {
     const store = getMemoryStore();
-    store.location = {
+    syncActiveLocationPointer(store);
+    const updated: LocationRecord = {
       ...store.location,
       name: input.name,
       address: input.address ?? null,
@@ -429,7 +487,11 @@ export async function updateActiveLocation(
       isActive: true,
       updatedAt: nowIso(),
     };
-    return structuredClone(store.location);
+    store.location = updated;
+    store.locations = store.locations.map((loc) =>
+      loc.id === updated.id ? updated : { ...loc, isActive: false },
+    );
+    return structuredClone(updated);
   }
 
   const db = getDb();
@@ -445,6 +507,160 @@ export async function updateActiveLocation(
     .where(
       and(eq(locations.companyId, companyId), eq(locations.isActive, true)),
     )
+    .returning();
+  return mapLocation(row);
+}
+
+export async function upsertLocation(
+  input: UpsertLocationInput,
+): Promise<LocationRecord> {
+  const companyId = await getCompanyContextId();
+  const makeActive = input.makeActive ?? false;
+
+  if (isMemoryMockMode()) {
+    const store = getMemoryStore();
+    if (!store.locations) store.locations = [store.location];
+
+    if (input.id) {
+      const idx = store.locations.findIndex((loc) => loc.id === input.id);
+      if (idx < 0) throw new Error("Location not found");
+      const updated: LocationRecord = {
+        ...store.locations[idx]!,
+        name: input.name,
+        address: input.address ?? null,
+        timezone: input.timezone,
+        updatedAt: nowIso(),
+      };
+      store.locations[idx] = updated;
+      if (makeActive) {
+        store.locations = store.locations.map((loc) => ({
+          ...loc,
+          isActive: loc.id === updated.id,
+        }));
+      }
+      syncActiveLocationPointer(store);
+      return structuredClone(
+        store.locations.find((loc) => loc.id === updated.id)!,
+      );
+    }
+
+    const created: LocationRecord = {
+      id: newId(),
+      companyId: store.company.id,
+      name: input.name,
+      address: input.address ?? null,
+      timezone: input.timezone,
+      isActive: makeActive || store.locations.length === 0,
+      createdAt: nowIso(),
+      updatedAt: nowIso(),
+    };
+    if (created.isActive) {
+      store.locations = store.locations.map((loc) => ({
+        ...loc,
+        isActive: false,
+      }));
+    }
+    store.locations.push(created);
+    syncActiveLocationPointer(store);
+    return structuredClone(created);
+  }
+
+  const db = getDb();
+  if (input.id) {
+    const [existing] = await db
+      .select()
+      .from(locations)
+      .where(
+        and(eq(locations.id, input.id), eq(locations.companyId, companyId)),
+      )
+      .limit(1);
+    if (!existing) throw new Error("Location not found");
+
+    if (makeActive) {
+      await db
+        .update(locations)
+        .set({ isActive: false, updatedAt: new Date() })
+        .where(eq(locations.companyId, companyId));
+    }
+
+    const [row] = await db
+      .update(locations)
+      .set({
+        name: input.name,
+        address: input.address ?? null,
+        timezone: input.timezone,
+        isActive: makeActive ? true : existing.isActive,
+        updatedAt: new Date(),
+      })
+      .where(eq(locations.id, input.id))
+      .returning();
+    return mapLocation(row);
+  }
+
+  const existingCount = await db
+    .select({ id: locations.id })
+    .from(locations)
+    .where(eq(locations.companyId, companyId));
+  const shouldActivate = makeActive || existingCount.length === 0;
+
+  if (shouldActivate) {
+    await db
+      .update(locations)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(locations.companyId, companyId));
+  }
+
+  const [row] = await db
+    .insert(locations)
+    .values({
+      companyId,
+      name: input.name,
+      address: input.address ?? null,
+      timezone: input.timezone,
+      isActive: shouldActivate,
+    })
+    .returning();
+  return mapLocation(row);
+}
+
+export async function activateLocation(
+  input: ActivateLocationInput,
+): Promise<LocationRecord> {
+  const companyId = await getCompanyContextId();
+
+  if (isMemoryMockMode()) {
+    const store = getMemoryStore();
+    if (!store.locations) store.locations = [store.location];
+    const target = store.locations.find((loc) => loc.id === input.id);
+    if (!target) throw new Error("Location not found");
+    store.locations = store.locations.map((loc) => ({
+      ...loc,
+      isActive: loc.id === input.id,
+      updatedAt: loc.id === input.id ? nowIso() : loc.updatedAt,
+    }));
+    syncActiveLocationPointer(store);
+    return structuredClone(store.location);
+  }
+
+  const db = getDb();
+  const [existing] = await db
+    .select()
+    .from(locations)
+    .where(
+      and(eq(locations.id, input.id), eq(locations.companyId, companyId)),
+    )
+    .limit(1);
+  if (!existing) throw new Error("Location not found");
+
+  await db
+    .update(locations)
+    .set({ isActive: false, updatedAt: new Date() })
+    .where(eq(locations.companyId, companyId));
+
+  const [row] = await db
+    .update(locations)
+    .set({ isActive: true, updatedAt: new Date() })
+    .where(eq(locations.id, input.id))
     .returning();
   return mapLocation(row);
 }
@@ -768,28 +984,37 @@ export async function replaceAvailability(input: {
 
   if (isMemoryMockMode()) {
     const store = getMemoryStore();
-    store.rules = input.rules.map((rule) => ({
-      id: rule.id ?? newId(),
-      companyId: store.company.id,
-      locationId: store.location.id,
-      staffId: rule.staffId,
-      weekday: rule.weekday,
-      startTime: rule.startTime,
-      endTime: rule.endTime,
-    }));
-    store.blockouts = input.blockouts.map((block) => ({
-      id: block.id ?? newId(),
-      companyId: store.company.id,
-      locationId: store.location.id,
-      staffId: block.staffId,
-      date: block.date,
-      isClosed: block.isClosed,
-      startTime: block.startTime ?? null,
-      endTime: block.endTime ?? null,
-    }));
+    syncActiveLocationPointer(store);
+    const locationId = store.location.id;
+    store.rules = [
+      ...store.rules.filter((rule) => rule.locationId !== locationId),
+      ...input.rules.map((rule) => ({
+        id: rule.id ?? newId(),
+        companyId: store.company.id,
+        locationId,
+        staffId: rule.staffId,
+        weekday: rule.weekday,
+        startTime: rule.startTime,
+        endTime: rule.endTime,
+      })),
+    ];
+    store.blockouts = [
+      ...store.blockouts.filter((block) => block.locationId !== locationId),
+      ...input.blockouts.map((block) => ({
+        id: block.id ?? newId(),
+        companyId: store.company.id,
+        locationId,
+        staffId: block.staffId,
+        date: block.date,
+        isClosed: block.isClosed,
+        startTime: block.startTime ?? null,
+        endTime: block.endTime ?? null,
+      })),
+    ];
+    const scoped = scopeBundleToActiveLocation(structuredClone(store));
     return {
-      rules: structuredClone(store.rules),
-      blockouts: structuredClone(store.blockouts),
+      rules: scoped.rules,
+      blockouts: scoped.blockouts,
     };
   }
 
@@ -799,11 +1024,20 @@ export async function replaceAvailability(input: {
 
   await db
     .delete(availabilityRules)
-    .where(eq(availabilityRules.companyId, companyId));
+    .where(
+      and(
+        eq(availabilityRules.companyId, companyId),
+        eq(availabilityRules.locationId, locationId),
+      ),
+    );
   await db
     .delete(availabilityExceptions)
-    .where(eq(availabilityExceptions.companyId, companyId));
-
+    .where(
+      and(
+        eq(availabilityExceptions.companyId, companyId),
+        eq(availabilityExceptions.locationId, locationId),
+      ),
+    );
   if (input.rules.length > 0) {
     await db.insert(availabilityRules).values(
       input.rules.map((rule) => ({

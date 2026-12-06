@@ -9,10 +9,14 @@ import {
 export async function GET() {
   const bundle = await getCompanyBundle();
   if (!bundle) return jsonError("company_not_found", "Company not found", 404);
-  return jsonOk({ ok: true, location: bundle.location });
+  return jsonOk({
+    ok: true,
+    location: bundle.location,
+    locations: bundle.locations,
+  });
 }
 
-/** v1: updates the single active location only (no multi-location UI). */
+/** Updates fields on the currently active location. */
 export async function PATCH(request: Request) {
   try {
     const body = await readJson<unknown>(request);

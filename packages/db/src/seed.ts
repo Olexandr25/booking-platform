@@ -34,6 +34,7 @@ async function hashPassword(password: string): Promise<string> {
 const IDS = {
   company: "11111111-1111-4111-8111-111111111111",
   location: "22222222-2222-4222-8222-222222222222",
+  locationSecondary: "22222222-2222-4222-8222-222222222223",
   categoryCut: "33333333-3333-4333-8333-333333333301",
   categoryColor: "33333333-3333-4333-8333-333333333302",
   serviceHaircut: "44444444-4444-4444-8444-444444444401",
@@ -71,14 +72,24 @@ async function main() {
 
   await db
     .insert(locations)
-    .values({
-      id: IDS.location,
-      companyId: IDS.company,
-      name: "Main studio",
-      address: "1 Demo Street, Kyiv",
-      timezone: "Europe/Kyiv",
-      isActive: true,
-    })
+    .values([
+      {
+        id: IDS.location,
+        companyId: IDS.company,
+        name: "Main studio",
+        address: "1 Demo Street, Kyiv",
+        timezone: "Europe/Kyiv",
+        isActive: true,
+      },
+      {
+        id: IDS.locationSecondary,
+        companyId: IDS.company,
+        name: "Podil studio",
+        address: "12 Sahaydachnoho St, Kyiv",
+        timezone: "Europe/Kyiv",
+        isActive: false,
+      },
+    ])
     .onConflictDoNothing();
 
   await db

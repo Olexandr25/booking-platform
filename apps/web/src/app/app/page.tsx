@@ -28,6 +28,19 @@ export default async function CompanyHomePage() {
               Active location:{" "}
               <strong>{bundle?.location.name ?? "—"}</strong>
               {bundle?.location.address ? ` · ${bundle.location.address}` : ""}
+              {bundle && bundle.locations.length > 1 ? (
+                <>
+                  {" · "}
+                  <Link href="/app/location">
+                    {bundle.locations.length} locations
+                  </Link>
+                </>
+              ) : (
+                <>
+                  {" · "}
+                  <Link href="/app/location">Manage locations</Link>
+                </>
+              )}
             </p>
             <p className="m-0 text-sm text-muted-foreground">
               Subscription:{" "}

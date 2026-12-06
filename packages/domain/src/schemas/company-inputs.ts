@@ -23,6 +23,22 @@ export type UpdateActiveLocationInput = z.infer<
   typeof updateActiveLocationInputSchema
 >;
 
+/** Create or update a company location (not necessarily the active one). */
+export const upsertLocationInputSchema = z.object({
+  id: z.string().uuid().optional(),
+  name: z.string().min(1).max(200),
+  address: z.string().max(500).optional().nullable(),
+  timezone: z.string().min(1).max(64),
+  /** When true on create/update, make this the sole active location. */
+  makeActive: z.boolean().optional().default(false),
+});
+export type UpsertLocationInput = z.infer<typeof upsertLocationInputSchema>;
+
+export const activateLocationInputSchema = z.object({
+  id: z.string().uuid(),
+});
+export type ActivateLocationInput = z.infer<typeof activateLocationInputSchema>;
+
 export const upsertCategoryInputSchema = z.object({
   id: z.string().uuid().optional(),
   name: z.string().min(1).max(200),
