@@ -14,10 +14,11 @@ Industry-agnostic booking SaaS (free-MVP). One Next.js monorepo, path-based surf
 - **DB:** Postgres via [Neon](https://neon.tech) free (or local Postgres) — **not SQLite**
 - **ORM:** Drizzle (`packages/db`)
 - **UI:** [shadcn/ui](https://ui.shadcn.com) pattern (Radix primitives + Tailwind) in `@booking/ui` — not MUI / Bootstrap / Ant Design
-- **Client state:** Zustand (UI only). Server data stays in RSC / Route Handlers; TanStack Query keys stubbed for later
+- **Client state:** Zustand (UI only — wizard, day-board filters). Server data via **TanStack Query** (`useQuery` / `useMutation`) over Route Handlers (memory-mock or Drizzle)
+- **Forms:** React Hook Form + Zod (`@hookform/resolvers`) on auth, company profile, booking contacts, and create/edit location
 - **Email:** [Resend](https://resend.com) free tier
 - **i18n:** EN / UK / DE / ES / FR / NL (DE nav uses short/full abbreviation helpers)
-- **Validation:** Zod (`packages/domain`)
+- **Validation:** Zod (`packages/domain` + client forms)
 
 Jobs: Vercel Cron → `/api/jobs/drain-outbox` (email outbox + auto-suspend) — **no Redis**.
 
@@ -28,8 +29,10 @@ apps/web/                 Next.js — /platform, /app, /book, /api
 packages/db/              Drizzle schema, client, seed
 packages/domain/          Zod schemas / types
 packages/i18n/            Locale messages
-packages/ui/              Design tokens + shadcn Button/Input/Card/Select
+packages/ui/              Design tokens + shadcn Button/Input/Textarea/Card/Select
 ```
+
+Shared query keys live in `apps/web/src/lib/query/keys.ts`. Company day board, reviews, locations, book slots/create, and client “my bookings” use TanStack Query; auth/profile/contacts/location forms use RHF + Zod against `@booking/domain` schemas.
 
 ## Prerequisites
 

@@ -1,25 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect } from "react";
 import {
   useCompanyUiStore,
   type DayBoardScope,
 } from "@/lib/stores/company-ui-store";
-import type { StaffRecord } from "@/lib/data/types";
+import {
+  useCompanyDayBoard,
+  useUpdateBookingStatus,
+} from "@/lib/query/company";
 import styles from "./forms.module.css";
-
-type BoardBooking = {
-  id: string;
-  staffId: string;
-  staffDisplayName: string;
-  contactName: string;
-  contactPhone: string;
-  contactEmail: string;
-  status: string;
-  startsAt: string;
-  endsAt: string;
-  serviceNames: string[];
-};
 
 function formatTime(iso: string, timeZone: string): string {
   return new Intl.DateTimeFormat(undefined, {
@@ -58,75 +48,31 @@ export function DayBoard() {
   const setScope = useCompanyUiStore((s) => s.setDayBoardScope);
   const setOwnStaffId = useCompanyUiStore((s) => s.setDayBoardOwnStaffId);
 
-  const [timezone, setTimezone] = useState("Europe/Kyiv");
-  const [staff, setStaff] = useState<StaffRecord[]>([]);
-  const [bookings, setBookings] = useState<BoardBooking[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [busyId, setBusyId] = useState<string | null>(null);
+  const boardQuery = useCompanyDayBoard({
+    date: dateYmd,
+    scope,
+    staffId: ownStaffId,
+  });
+  const updateStatus = useUpdateBookingStatus();
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const params = new URLSearchParams({
-        date: dateYmd,
-        scope,
-      });
-      if (scope === "own" && ownStaffId) {
-        params.set("staffId", ownStaffId);
-      }
-      const res = await fetch(`/api/company/bookings?${params.toString()}`);
-      const json = await res.json();
-      if (!res.ok) {
-        throw new Error(json.message ?? "Could not load day board");
-      }
-      setTimezone(json.timezone ?? "UTC");
-      setStaff(json.staff ?? []);
-      setBookings(json.bookings ?? []);
-      if (
-        scope === "own" &&
-        !ownStaffId &&
-        Array.isArray(json.staff) &&
-        json.staff.length > 0
-      ) {
-        setOwnStaffId(json.staff[0].id);
-      }
-    } catch (err) {
-      setBookings([]);
-      setError((err as Error).message);
-    } finally {
-      setLoading(false);
-    }
-  }, [dateYmd, scope, ownStaffId, setOwnStaffId]);
+  const timezone = boardQuery.data?.timezone ?? "Europe/Kyiv";
+  const staff = boardQuery.data?.staff ?? [];
+  const bookings = boardQuery.data?.bookings ?? [];
+  const loading = boardQuery.isLoading;
+  const error =
+    boardQuery.error?.message ??
+    (updateStatus.error ? updateStatus.error.message : null);
 
   useEffect(() => {
-    void load();
-  }, [load]);
-
-  async function changeStatus(
-    bookingId: string,
-    next: "confirmed" | "completed" | "cancelled" | "no_show",
-  ) {
-    setBusyId(bookingId);
-    setError(null);
-    try {
-      const res = await fetch(`/api/company/bookings/${bookingId}`, {
-        method: "PATCH",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ status: next }),
-      });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.message ?? "Status update failed");
-      setBookings((prev) =>
-        prev.map((b) => (b.id === bookingId ? { ...b, ...json.booking } : b)),
-      );
-    } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setBusyId(null);
+    if (
+      scope === "own" &&
+      !ownStaffId &&
+      staff.length > 0 &&
+      staff[0]
+    ) {
+      setOwnStaffId(staff[0].id);
     }
-  }
+  }, [scope, ownStaffId, staff, setOwnStaffId]);
 
   function onScopeChange(next: DayBoardScope) {
     setScope(next);
@@ -232,8 +178,13 @@ export function DayBoard() {
                       className={
                         action.danger ? styles.buttonDanger : styles.buttonSecondary
                       }
-                      disabled={busyId === booking.id}
-                      onClick={() => changeStatus(booking.id, action.next)}
+                      disabled={updateStatus.isPending}
+                      onClick={() =>
+                        updateStatus.mutate({
+                          bookingId: booking.id,
+                          status: action.next,
+                        })
+                      }
                     >
                       {action.label}
                     </button>

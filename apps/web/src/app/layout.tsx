@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import { Fraunces, Source_Sans_3 } from "next/font/google";
+import { AppQueryProvider } from "@/lib/query/provider";
 import "./globals.css";
 
 const display = Fraunces({
@@ -43,7 +44,7 @@ export default async function RootLayout({
         }
       >
         <NextIntlClientProvider locale={locale} messages={messages}>
-          {children}
+          <AppQueryProvider>{children}</AppQueryProvider>
         </NextIntlClientProvider>
       </body>
     </html>

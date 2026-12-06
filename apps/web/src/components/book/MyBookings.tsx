@@ -1,24 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import {
+  useCancelClientBooking,
+  useMyBookingsLookup,
+  useSubmitClientReview,
+  type ClientBooking,
+} from "@/lib/query/book";
 import styles from "../company/forms.module.css";
-
-type ClientBooking = {
-  id: string;
-  status: string;
-  startsAt: string;
-  endsAt: string;
-  staffDisplayName: string;
-  serviceNames: string[];
-  contactName: string;
-  contactPhone: string;
-  contactEmail: string;
-  timezone: string;
-  companyName: string;
-  reviewId: string | null;
-  canReview: boolean;
-};
 
 function formatWhen(iso: string, timeZone: string): string {
   return new Intl.DateTimeFormat(undefined, {
@@ -39,110 +29,94 @@ export function MyBookings({
 }) {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState(initialEmail ?? "");
-  const [upcoming, setUpcoming] = useState<ClientBooking[]>([]);
-  const [past, setPast] = useState<ClientBooking[]>([]);
-  const [loaded, setLoaded] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [busyId, setBusyId] = useState<string | null>(null);
+  const [lookupKey, setLookupKey] = useState<{
+    phone: string;
+    email: string;
+  } | null>(
+    initialEmail
+      ? { phone: "", email: initialEmail }
+      : null,
+  );
   const [status, setStatus] = useState<string | null>(null);
+  const [localError, setLocalError] = useState<string | null>(null);
   const [reviewDraft, setReviewDraft] = useState<{
     bookingId: string;
     rating: number;
     body: string;
   } | null>(null);
 
-  const lookup = useCallback(async () => {
-    if (!phone.trim() && !email.trim()) {
-      setError("Enter phone or email to find your bookings.");
-      return;
-    }
-    setLoading(true);
-    setError(null);
-    setStatus(null);
-    try {
-      const params = new URLSearchParams();
-      if (phone.trim()) params.set("phone", phone.trim());
-      if (email.trim()) params.set("email", email.trim());
-      const res = await fetch(
-        `/api/book/${companySlug}/me?${params.toString()}`,
-      );
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.message ?? "Lookup failed");
-      setUpcoming(json.upcoming ?? []);
-      setPast(json.past ?? []);
-      setLoaded(true);
-      if (
-        (json.upcoming?.length ?? 0) === 0 &&
-        (json.past?.length ?? 0) === 0
-      ) {
-        setStatus("No bookings found for that contact.");
-      }
-    } catch (err) {
-      setUpcoming([]);
-      setPast([]);
-      setError((err as Error).message);
-    } finally {
-      setLoading(false);
-    }
-  }, [companySlug, phone, email]);
+  const bookingsQuery = useMyBookingsLookup(
+    companySlug,
+    lookupKey ?? { phone: "", email: "" },
+    Boolean(lookupKey),
+  );
+  const cancelBookingMut = useCancelClientBooking(companySlug);
+  const submitReviewMut = useSubmitClientReview(companySlug);
+
+  const upcoming = bookingsQuery.data?.upcoming ?? [];
+  const past = bookingsQuery.data?.past ?? [];
+  const loaded = Boolean(lookupKey) && !bookingsQuery.isLoading && !bookingsQuery.isError;
+  const loading = bookingsQuery.isFetching;
+  const error =
+    localError ??
+    bookingsQuery.error?.message ??
+    cancelBookingMut.error?.message ??
+    submitReviewMut.error?.message ??
+    null;
 
   useEffect(() => {
-    if (initialEmail) {
-      void lookup();
+    if (
+      loaded &&
+      upcoming.length === 0 &&
+      past.length === 0 &&
+      !bookingsQuery.isFetching
+    ) {
+      setStatus("No bookings found for that contact.");
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- auto-load once when session email present
-  }, [initialEmail]);
+  }, [loaded, upcoming.length, past.length, bookingsQuery.isFetching]);
+
+  function runLookup() {
+    if (!phone.trim() && !email.trim()) {
+      setLocalError("Enter phone or email to find your bookings.");
+      setLookupKey(null);
+      return;
+    }
+    setLocalError(null);
+    setStatus(null);
+    setLookupKey({ phone: phone.trim(), email: email.trim() });
+  }
 
   async function cancelBooking(booking: ClientBooking) {
-    setBusyId(booking.id);
-    setError(null);
+    setStatus(null);
     try {
-      const res = await fetch(`/api/book/${companySlug}/me`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          bookingId: booking.id,
-          phone: phone.trim() || undefined,
-          email: email.trim() || undefined,
-        }),
+      await cancelBookingMut.mutateAsync({
+        bookingId: booking.id,
+        phone: phone.trim() || undefined,
+        email: email.trim() || undefined,
       });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.message ?? "Cancel failed");
       setStatus("Booking cancelled.");
-      await lookup();
-    } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setBusyId(null);
+      await bookingsQuery.refetch();
+    } catch {
+      // error surfaced via mutation state
     }
   }
 
   async function submitReview() {
     if (!reviewDraft) return;
-    setBusyId(reviewDraft.bookingId);
-    setError(null);
+    setStatus(null);
     try {
-      const res = await fetch(`/api/book/${companySlug}/reviews`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          bookingId: reviewDraft.bookingId,
-          rating: reviewDraft.rating,
-          body: reviewDraft.body,
-          phone: phone.trim() || undefined,
-          email: email.trim() || undefined,
-        }),
+      await submitReviewMut.mutateAsync({
+        bookingId: reviewDraft.bookingId,
+        rating: reviewDraft.rating,
+        body: reviewDraft.body,
+        phone: phone.trim() || undefined,
+        email: email.trim() || undefined,
       });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.message ?? "Review failed");
       setStatus("Thanks — review submitted.");
       setReviewDraft(null);
-      await lookup();
-    } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setBusyId(null);
+      await bookingsQuery.refetch();
+    } catch {
+      // error surfaced via mutation state
     }
   }
 
@@ -172,8 +146,8 @@ export function MyBookings({
                     <button
                       type="button"
                       className={styles.buttonDanger}
-                      disabled={busyId === booking.id}
-                      onClick={() => cancelBooking(booking)}
+                      disabled={cancelBookingMut.isPending}
+                      onClick={() => void cancelBooking(booking)}
                     >
                       Cancel booking
                     </button>
@@ -240,7 +214,7 @@ export function MyBookings({
                         type="button"
                         className={styles.button}
                         disabled={
-                          busyId === booking.id || !reviewDraft.body.trim()
+                          submitReviewMut.isPending || !reviewDraft.body.trim()
                         }
                         onClick={() => void submitReview()}
                       >
@@ -297,7 +271,7 @@ export function MyBookings({
           <button
             type="button"
             className={styles.button}
-            onClick={() => void lookup()}
+            onClick={runLookup}
             disabled={loading}
           >
             {loading ? "Looking up…" : "Find my bookings"}

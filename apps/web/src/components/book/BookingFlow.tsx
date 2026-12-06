@@ -1,12 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { useBookingWizardStore } from "@/lib/stores/booking-wizard-store";
 import type {
   CategoryRecord,
   ConsentTextRecord,
   ServiceRecord,
-  SlotOffer,
   StaffRecord,
 } from "@/lib/data/types";
 import {
@@ -15,6 +14,9 @@ import {
   staffBookPath,
 } from "@/lib/booking/deep-links";
 import { CopyLinkButton } from "@/components/share/CopyLinkButton";
+import { BookingContactsForm } from "@/components/book/BookingContactsForm";
+import type { BookingContactsFormValues } from "@/lib/forms/booking-contacts";
+import { useBookSlots, useCreateBooking } from "@/lib/query/book";
 import styles from "../company/forms.module.css";
 
 type Props = {
@@ -47,9 +49,6 @@ export function BookingFlow({
   initialStaffId = null,
 }: Props) {
   const wizard = useBookingWizardStore();
-  const [slots, setSlots] = useState<SlotOffer[]>([]);
-  const [loadingSlots, setLoadingSlots] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     wizard.hydrate(companySlug, consent?.version ?? "v1");
@@ -94,77 +93,52 @@ export function BookingFlow({
 
   const stepIndex = STEPS.indexOf(wizard.step);
 
-  const loadSlots = useCallback(async () => {
-    if (!acceptsNewBookings || wizard.serviceIds.length === 0) {
-      setSlots([]);
-      return;
-    }
-    setLoadingSlots(true);
-    wizard.setError(null);
-    try {
-      const params = new URLSearchParams();
-      params.set("date", wizard.dateYmd);
-      for (const id of wizard.serviceIds) params.append("serviceId", id);
-      if (wizard.staffMode === "staff" && wizard.staffId) {
-        params.set("staffId", wizard.staffId);
-      }
-      const res = await fetch(
-        `/api/book/${companySlug}/slots?${params.toString()}`,
-      );
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.message ?? "Could not load slots");
-      setSlots(json.slots ?? []);
-    } catch (error) {
-      setSlots([]);
-      wizard.setError((error as Error).message);
-    } finally {
-      setLoadingSlots(false);
-    }
-  }, [
-    acceptsNewBookings,
+  const slotsQuery = useBookSlots({
     companySlug,
-    wizard.dateYmd,
-    wizard.serviceIds,
-    wizard.staffId,
-    wizard.staffMode,
-    wizard.setError,
-  ]);
+    date: wizard.dateYmd,
+    serviceIds: wizard.serviceIds,
+    staffId:
+      wizard.staffMode === "staff" && wizard.staffId ? wizard.staffId : null,
+    enabled: acceptsNewBookings && wizard.step === "slots",
+  });
+
+  const createBooking = useCreateBooking(companySlug);
+  const slots = slotsQuery.data?.slots ?? [];
+  const loadingSlots = slotsQuery.isFetching;
+  const submitting = createBooking.isPending;
 
   useEffect(() => {
-    if (wizard.step === "slots") {
-      void loadSlots();
+    if (slotsQuery.error) {
+      wizard.setError(slotsQuery.error.message);
     }
-  }, [wizard.step, loadSlots]);
+  }, [slotsQuery.error, wizard]);
 
-  async function submitBooking() {
-    if (!wizard.selectedSlot || !wizard.consentAccepted) return;
-    setSubmitting(true);
+  async function submitBooking(values: BookingContactsFormValues) {
+    if (!wizard.selectedSlot) return;
+    wizard.setContact({
+      contactName: values.name,
+      contactPhone: values.phone,
+      contactEmail: values.email,
+      consentAccepted: true,
+    });
     wizard.setError(null);
     try {
-      const res = await fetch(`/api/book/${companySlug}/create`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          serviceIds: wizard.serviceIds,
-          staffId: wizard.selectedSlot.staffId,
-          startsAt: wizard.selectedSlot.startsAt,
-          contact: {
-            name: wizard.contactName,
-            phone: wizard.contactPhone,
-            email: wizard.contactEmail,
-          },
-          consentVersion: wizard.consentVersion,
-          consentAccepted: true,
-          idempotencyKey: wizard.idempotencyKey,
-        }),
+      const result = await createBooking.mutateAsync({
+        serviceIds: wizard.serviceIds,
+        staffId: wizard.selectedSlot.staffId,
+        startsAt: wizard.selectedSlot.startsAt,
+        contact: {
+          name: values.name,
+          phone: values.phone,
+          email: values.email,
+        },
+        consentVersion: wizard.consentVersion,
+        consentAccepted: true,
+        idempotencyKey: wizard.idempotencyKey,
       });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.message ?? "Booking failed");
-      wizard.markConfirmed(json.booking.id);
+      wizard.markConfirmed(result.booking.id);
     } catch (error) {
       wizard.setError((error as Error).message);
-    } finally {
-      setSubmitting(false);
     }
   }
 
@@ -427,77 +401,19 @@ export function BookingFlow({
               {wizard.selectedSlot.staffDisplayName}
             </p>
           ) : null}
-          <div className={styles.field}>
-            <label htmlFor="contact-name">Name</label>
-            <input
-              id="contact-name"
-              value={wizard.contactName}
-              onChange={(e) =>
-                wizard.setContact({ contactName: e.target.value })
-              }
-              required
-            />
-          </div>
-          <div className={styles.field}>
-            <label htmlFor="contact-phone">Phone</label>
-            <input
-              id="contact-phone"
-              type="tel"
-              value={wizard.contactPhone}
-              onChange={(e) =>
-                wizard.setContact({ contactPhone: e.target.value })
-              }
-              required
-            />
-          </div>
-          <div className={styles.field}>
-            <label htmlFor="contact-email">Email</label>
-            <input
-              id="contact-email"
-              type="email"
-              value={wizard.contactEmail}
-              onChange={(e) =>
-                wizard.setContact({ contactEmail: e.target.value })
-              }
-              required
-            />
-          </div>
-          <label className={styles.muted} style={{ display: "grid", gap: "0.4rem" }}>
-            <span>
-              <input
-                type="checkbox"
-                checked={wizard.consentAccepted}
-                onChange={(e) =>
-                  wizard.setContact({ consentAccepted: e.target.checked })
-                }
-              />{" "}
-              I agree ({consent?.version ?? wizard.consentVersion})
-            </span>
-            <span>{consent?.body ?? "Consent text unavailable."}</span>
-          </label>
-          <div className={styles.actions}>
-            <button
-              type="button"
-              className={styles.buttonSecondary}
-              onClick={() => wizard.setStep("slots")}
-            >
-              Back
-            </button>
-            <button
-              type="button"
-              className={styles.button}
-              disabled={
-                submitting ||
-                !wizard.consentAccepted ||
-                !wizard.contactName.trim() ||
-                !wizard.contactPhone.trim() ||
-                !wizard.contactEmail.trim()
-              }
-              onClick={() => void submitBooking()}
-            >
-              {submitting ? "Confirming…" : "Confirm booking"}
-            </button>
-          </div>
+          <BookingContactsForm
+            consentVersion={consent?.version ?? wizard.consentVersion}
+            consentBody={consent?.body ?? "Consent text unavailable."}
+            defaultValues={{
+              name: wizard.contactName,
+              phone: wizard.contactPhone,
+              email: wizard.contactEmail,
+              consentAccepted: wizard.consentAccepted,
+            }}
+            submitting={submitting}
+            onBack={() => wizard.setStep("slots")}
+            onSubmit={submitBooking}
+          />
         </section>
       ) : null}
 
