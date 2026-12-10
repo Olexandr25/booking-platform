@@ -17,7 +17,12 @@
     "required": "Pflicht",
     "min": "Min.",
     "none": "Keine",
-    "language": "Sprache"
+    "language": "Sprache",
+    "copied": "Kopiert",
+    "copyFailed": "Kopieren fehlgeschlagen",
+    "remove": "Entfernen",
+    "show": "Anzeigen",
+    "hide": "Ausblenden"
   },
   "surfaces": {
     "platform": {
@@ -178,6 +183,69 @@
         "no_show": "nicht erschienen"
       },
       "aria": "Tagesübersicht"
+    },
+    "location": {
+      "title": "Standorte",
+      "subtitle": "Filialen anlegen und die aktive wählen.",
+      "notFound": "Unternehmen nicht gefunden.",
+      "intro": "Alle Filialen verwalten. Leistungen, Personal, Zeiten und der öffentliche Link folgen dem aktiven Standort.",
+      "noAddress": "Noch keine Adresse",
+      "activeBadge": "Aktiv",
+      "setActive": "Aktiv setzen",
+      "add": "Standort hinzufügen",
+      "editTitle": "Standort bearbeiten",
+      "newTitle": "Neuer Standort",
+      "editHint": "Filiale aktualisieren. Optional danach aktiv setzen.",
+      "newHint": "Weitere Filiale anlegen. Bis zur Freigabe inaktiv lassen.",
+      "name": "Name",
+      "address": "Adresse",
+      "timezone": "Zeitzone",
+      "saveActive": "Speichern & aktiv setzen",
+      "created": "Standort erstellt.",
+      "updated": "Standort aktualisiert.",
+      "activeSet": "Aktiver Standort: {name}"
+    },
+    "availability": {
+      "title": "Verfügbarkeit",
+      "navTitle": "Zeiten",
+      "subtitle": "Wochenzeiten und Sperren für {location}.",
+      "notFound": "Unternehmen nicht gefunden.",
+      "staffForRows": "Personal für neue Zeilen",
+      "weeklyHours": "Wochenzeiten",
+      "weekday": "Wochentag",
+      "start": "Beginn",
+      "end": "Ende",
+      "addRule": "Wochenregel hinzufügen",
+      "blockouts": "Sperren",
+      "date": "Datum",
+      "addBlockout": "Ganztägige Sperre hinzufügen",
+      "closedAllDay": "Ganztägig geschlossen",
+      "partial": "Teilweise",
+      "save": "Verfügbarkeit speichern",
+      "saved": "Verfügbarkeit gespeichert.",
+      "saveFailed": "Speichern fehlgeschlagen",
+      "staffFallback": "Personal",
+      "weekdays": {
+        "0": "So",
+        "1": "Mo",
+        "2": "Di",
+        "3": "Mi",
+        "4": "Do",
+        "5": "Fr",
+        "6": "Sa"
+      }
+    },
+    "reviews": {
+      "title": "Bewertungen",
+      "subtitle": "Feedback nach abgeschlossenen Buchungen.",
+      "notFound": "Unternehmen nicht gefunden.",
+      "intro": "Kundenbewertungen nach abgeschlossenen Buchungen. Ausblenden ist ein Moderations-Stub (kein Löschen).",
+      "loading": "Bewertungen werden geladen…",
+      "empty": "Noch keine Bewertungen.",
+      "anyStaff": "Beliebiges Personal",
+      "hidden": "ausgeblendet",
+      "hiddenStatus": "Bewertung ausgeblendet.",
+      "visibleStatus": "Bewertung sichtbar."
     }
   },
   "book": {
@@ -212,6 +280,35 @@
     "confirmedTitle": "Sie sind gebucht",
     "confirmedHint": "Bestätigung per E-Mail (kein SMS).",
     "bookAnother": "Weitere Buchung",
-    "ref": "Ref. {id}"
+    "ref": "Ref. {id}",
+    "lookupIntro": "Finden Sie Ihre {company}-Buchungen mit der Telefonnummer oder E-Mail von der Bestätigung. Jederzeit stornieren (kein Zeitlimit). Nach abgeschlossenen Terminen können Sie bewerten.",
+    "findBookings": "Meine Buchungen finden",
+    "lookingUp": "Suche…",
+    "bookAgain": "Erneut buchen",
+    "upcoming": "Kommend",
+    "past": "Vergangen",
+    "none": "Keine",
+    "cancelBooking": "Buchung stornieren",
+    "leaveReview": "Bewertung abgeben",
+    "reviewSubmitted": "Bewertung gesendet",
+    "rating": "Bewertung",
+    "stars": "{count, plural, one {# Stern} other {# Sterne}}",
+    "yourReview": "Ihre Bewertung",
+    "reviewPlaceholder": "Wie war Ihr Besuch?",
+    "submitReview": "Bewertung senden",
+    "noBookingsFound": "Keine Buchungen für diesen Kontakt.",
+    "enterContact": "Telefon oder E-Mail eingeben, um Buchungen zu finden.",
+    "cancelled": "Buchung storniert.",
+    "thanksReview": "Danke — Bewertung gesendet.",
+    "defaultConsentBody": "Ich stimme der Verarbeitung meiner Kontaktdaten für diese Buchung und zugehörige Erinnerungen zu (DSGVO)."
+  },
+  "consent": {
+    "defaultBody": "Ich stimme der Verarbeitung meiner Kontaktdaten für diese Buchung und zugehörige Erinnerungen zu (DSGVO)."
+  },
+  "defaults": {
+    "mainLocation": "Hauptstandort"
+  },
+  "dataMode": {
+    "note": "DATABASE_URL fehlt — In-Memory-Demo-Firma (nicht für Produktion)."
   }
 }

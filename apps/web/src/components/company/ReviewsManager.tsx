@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import {
   useCompanyReviews,
@@ -12,6 +13,8 @@ function stars(rating: number): string {
 }
 
 export function ReviewsManager() {
+  const t = useTranslations("company.reviews");
+  const tCommon = useTranslations("common");
   const [status, setStatus] = useState<string | null>(null);
   const reviewsQuery = useCompanyReviews();
   const toggleHidden = useToggleReviewHidden();
@@ -23,21 +26,20 @@ export function ReviewsManager() {
     (toggleHidden.error ? toggleHidden.error.message : null);
 
   if (loading) {
-    return <p className={styles.muted}>Loading reviews…</p>;
+    return <p className={styles.muted}>{t("loading")}</p>;
   }
 
   return (
     <div className={styles.stack}>
       <p className={styles.muted} style={{ margin: 0 }}>
-        Client reviews after completed bookings. Hide is a moderation stub
-        (no delete).
+        {t("intro")}
       </p>
 
       {error ? <p className={styles.error}>{error}</p> : null}
       {status ? <p className={styles.status}>{status}</p> : null}
 
       {reviews.length === 0 ? (
-        <p className={styles.muted}>No reviews yet.</p>
+        <p className={styles.muted}>{t("empty")}</p>
       ) : (
         <ul className={styles.list}>
           {reviews.map((review) => (
@@ -46,9 +48,9 @@ export function ReviewsManager() {
                 {stars(review.rating)} · {review.authorName}
               </strong>
               <div className={styles.muted}>
-                {review.staffDisplayName ?? "Any staff"}
+                {review.staffDisplayName ?? t("anyStaff")}
                 {review.serviceName ? ` · ${review.serviceName}` : ""}
-                {review.isHidden ? " · hidden" : ""}
+                {review.isHidden ? ` · ${t("hidden")}` : ""}
               </div>
               <p style={{ margin: "0.35rem 0 0" }}>{review.body}</p>
               <div className={styles.actions}>
@@ -64,15 +66,15 @@ export function ReviewsManager() {
                         onSuccess: (data) => {
                           setStatus(
                             data.review.isHidden
-                              ? "Review hidden."
-                              : "Review visible.",
+                              ? t("hiddenStatus")
+                              : t("visibleStatus"),
                           );
                         },
                       },
                     );
                   }}
                 >
-                  {review.isHidden ? "Show" : "Hide"}
+                  {review.isHidden ? tCommon("show") : tCommon("hide")}
                 </button>
               </div>
             </li>

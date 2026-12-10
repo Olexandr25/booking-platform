@@ -1,8 +1,10 @@
+import { getTranslations } from "next-intl/server";
 import { describeDataMode } from "@/lib/data/company-repo";
 
-export function DataModeBanner() {
+export async function DataModeBanner() {
   const mode = describeDataMode();
   if (mode.mode === "postgres") return null;
+  const t = await getTranslations("dataMode");
 
   return (
     <p
@@ -18,7 +20,7 @@ export function DataModeBanner() {
         lineHeight: 1.4,
       }}
     >
-      <strong>memory-mock</strong> — {mode.note}
+      <strong>memory-mock</strong> — {t("note")}
     </p>
   );
 }

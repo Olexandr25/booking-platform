@@ -13,6 +13,7 @@ import {
   Label,
   Textarea,
 } from "@booking/ui";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -36,6 +37,8 @@ export function LocationsManager({
   initialLocations,
   activeLocationId,
 }: Props) {
+  const t = useTranslations("company.location");
+  const tCommon = useTranslations("common");
   const router = useRouter();
   const [draftMode, setDraftMode] = useState<"create" | "edit" | null>(null);
   const [status, setStatus] = useState<string | null>(null);
@@ -98,7 +101,7 @@ export function LocationsManager({
         makeActive,
       });
       setDraftMode(null);
-      setStatus(values.id ? "Location updated." : "Location created.");
+      setStatus(values.id ? t("updated") : t("created"));
       router.refresh();
     } catch (err) {
       setError((err as Error).message);
@@ -111,7 +114,7 @@ export function LocationsManager({
     setStatus(null);
     try {
       const result = await activate.mutateAsync({ id: locationId });
-      setStatus(`Active location: ${result.location.name}`);
+      setStatus(t("activeSet", { name: result.location.name }));
       router.refresh();
     } catch (err) {
       setError((err as Error).message);
@@ -120,10 +123,7 @@ export function LocationsManager({
 
   return (
     <div className="grid gap-4">
-      <p className="m-0 text-sm text-muted-foreground">
-        Manage every branch. Services, staff, hours, and the public book link
-        follow the active location.
-      </p>
+      <p className="m-0 text-sm text-muted-foreground">{t("intro")}</p>
 
       <ul className="m-0 grid list-none gap-3 p-0">
         {locations.map((location) => {
@@ -140,14 +140,14 @@ export function LocationsManager({
                       <CardDescription>
                         {location.address?.trim()
                           ? location.address
-                          : "No address yet"}
+                          : t("noAddress")}
                         {" · "}
                         {location.timezone}
                       </CardDescription>
                     </div>
                     {isActive ? (
                       <span className="rounded-md border border-primary/40 bg-accent px-2 py-1 text-xs font-medium text-accent-foreground">
-                        Active
+                        {t("activeBadge")}
                       </span>
                     ) : null}
                   </div>
@@ -160,7 +160,7 @@ export function LocationsManager({
                     disabled={busy}
                     onClick={() => beginEdit(location)}
                   >
-                    Edit
+                    {tCommon("edit")}
                   </Button>
                   {!isActive ? (
                     <Button
@@ -169,7 +169,7 @@ export function LocationsManager({
                       disabled={busy}
                       onClick={() => void setActive(location.id)}
                     >
-                      Set active
+                      {t("setActive")}
                     </Button>
                   ) : null}
                 </CardContent>
@@ -186,7 +186,7 @@ export function LocationsManager({
           disabled={busy || draftMode !== null}
           onClick={beginCreate}
         >
-          Add location
+          {t("add")}
         </Button>
       </div>
 
@@ -194,12 +194,10 @@ export function LocationsManager({
         <Card>
           <CardHeader>
             <CardTitle className="text-base">
-              {draftMode === "edit" ? "Edit location" : "New location"}
+              {draftMode === "edit" ? t("editTitle") : t("newTitle")}
             </CardTitle>
             <CardDescription>
-              {draftMode === "edit"
-                ? "Update this branch. Optionally make it active after save."
-                : "Create another branch. Leave inactive until you are ready."}
+              {draftMode === "edit" ? t("editHint") : t("newHint")}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -211,9 +209,10 @@ export function LocationsManager({
               noValidate
             >
               <div className="grid gap-1.5">
-                <Label htmlFor="loc-name">Name</Label>
+                <Label htmlFor="loc-name">{t("name")}</Label>
                 <Input
                   id="loc-name"
+                  className="h-10"
                   aria-invalid={!!form.formState.errors.name}
                   {...form.register("name")}
                 />
@@ -224,7 +223,7 @@ export function LocationsManager({
                 ) : null}
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor="loc-address">Address</Label>
+                <Label htmlFor="loc-address">{t("address")}</Label>
                 <Textarea
                   id="loc-address"
                   rows={3}
@@ -232,9 +231,10 @@ export function LocationsManager({
                 />
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor="loc-timezone">Timezone</Label>
+                <Label htmlFor="loc-timezone">{t("timezone")}</Label>
                 <Input
                   id="loc-timezone"
+                  className="h-10"
                   aria-invalid={!!form.formState.errors.timezone}
                   {...form.register("timezone")}
                 />
@@ -245,26 +245,28 @@ export function LocationsManager({
                 ) : null}
               </div>
               <div className="flex flex-wrap gap-2 pt-1">
-                <Button type="submit" disabled={busy}>
-                  {busy ? "Saving…" : "Save"}
+                <Button type="submit" disabled={busy} className="min-h-10">
+                  {busy ? tCommon("saving") : tCommon("save")}
                 </Button>
                 <Button
                   type="button"
                   variant="secondary"
                   disabled={busy}
+                  className="min-h-10"
                   onClick={form.handleSubmit((values) =>
                     void saveDraft(values, true),
                   )}
                 >
-                  Save & set active
+                  {t("saveActive")}
                 </Button>
                 <Button
                   type="button"
                   variant="ghost"
                   disabled={busy}
+                  className="min-h-10"
                   onClick={() => setDraftMode(null)}
                 >
-                  Cancel
+                  {tCommon("cancel")}
                 </Button>
               </div>
             </form>

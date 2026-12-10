@@ -1,17 +1,20 @@
 "use client";
 
-import { useState } from "react";
 import { Button } from "@booking/ui";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
 
 /** Copy an absolute deep link to the clipboard. */
 export function CopyLinkButton({
   path,
-  label = "Copy link",
+  label,
 }: {
   path: string;
   label?: string;
 }) {
+  const t = useTranslations("common");
   const [status, setStatus] = useState<string | null>(null);
+  const buttonLabel = label ?? t("copyLink");
 
   async function copy() {
     const origin =
@@ -19,10 +22,10 @@ export function CopyLinkButton({
     const url = `${origin}${path.startsWith("/") ? path : `/${path}`}`;
     try {
       await navigator.clipboard.writeText(url);
-      setStatus("Copied");
+      setStatus(t("copied"));
       window.setTimeout(() => setStatus(null), 1600);
     } catch {
-      setStatus("Copy failed");
+      setStatus(t("copyFailed"));
       window.setTimeout(() => setStatus(null), 2000);
     }
   }
@@ -35,7 +38,7 @@ export function CopyLinkButton({
       onClick={() => void copy()}
       title={path}
     >
-      {status ?? label}
+      {status ?? buttonLabel}
     </Button>
   );
 }

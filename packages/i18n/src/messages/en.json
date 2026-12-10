@@ -17,7 +17,12 @@
     "required": "Required",
     "min": "min",
     "none": "None",
-    "language": "Language"
+    "language": "Language",
+    "copied": "Copied",
+    "copyFailed": "Copy failed",
+    "remove": "Remove",
+    "show": "Show",
+    "hide": "Hide"
   },
   "surfaces": {
     "platform": {
@@ -178,6 +183,69 @@
         "no_show": "no-show"
       },
       "aria": "Day board"
+    },
+    "location": {
+      "title": "Locations",
+      "subtitle": "Create branches and choose which one is active.",
+      "notFound": "Company not found.",
+      "intro": "Manage every branch. Services, staff, hours, and the public book link follow the active location.",
+      "noAddress": "No address yet",
+      "activeBadge": "Active",
+      "setActive": "Set active",
+      "add": "Add location",
+      "editTitle": "Edit location",
+      "newTitle": "New location",
+      "editHint": "Update this branch. Optionally make it active after save.",
+      "newHint": "Create another branch. Leave inactive until you are ready.",
+      "name": "Name",
+      "address": "Address",
+      "timezone": "Timezone",
+      "saveActive": "Save & set active",
+      "created": "Location created.",
+      "updated": "Location updated.",
+      "activeSet": "Active location: {name}"
+    },
+    "availability": {
+      "title": "Availability",
+      "navTitle": "Hours",
+      "subtitle": "Weekly hours and blockouts for {location}.",
+      "notFound": "Company not found.",
+      "staffForRows": "Staff for new rows",
+      "weeklyHours": "Weekly hours",
+      "weekday": "Weekday",
+      "start": "Start",
+      "end": "End",
+      "addRule": "Add weekly rule",
+      "blockouts": "Blockouts",
+      "date": "Date",
+      "addBlockout": "Add full-day blockout",
+      "closedAllDay": "Closed all day",
+      "partial": "Partial",
+      "save": "Save availability",
+      "saved": "Availability saved.",
+      "saveFailed": "Save failed",
+      "staffFallback": "Staff",
+      "weekdays": {
+        "0": "Sun",
+        "1": "Mon",
+        "2": "Tue",
+        "3": "Wed",
+        "4": "Thu",
+        "5": "Fri",
+        "6": "Sat"
+      }
+    },
+    "reviews": {
+      "title": "Reviews",
+      "subtitle": "Feedback from completed bookings.",
+      "notFound": "Company not found.",
+      "intro": "Client reviews after completed bookings. Hide is a moderation stub (no delete).",
+      "loading": "Loading reviews…",
+      "empty": "No reviews yet.",
+      "anyStaff": "Any staff",
+      "hidden": "hidden",
+      "hiddenStatus": "Review hidden.",
+      "visibleStatus": "Review visible."
     }
   },
   "book": {
@@ -212,6 +280,35 @@
     "confirmedTitle": "You’re booked",
     "confirmedHint": "Confirmation queued by email (no SMS).",
     "bookAnother": "Book another",
-    "ref": "Ref {id}"
+    "ref": "Ref {id}",
+    "lookupIntro": "Look up your {company} bookings with the phone or email used at confirm. Cancel anytime (no time limit). After completed visits you can leave a review.",
+    "findBookings": "Find my bookings",
+    "lookingUp": "Looking up…",
+    "bookAgain": "Book again",
+    "upcoming": "Upcoming",
+    "past": "Past",
+    "none": "None",
+    "cancelBooking": "Cancel booking",
+    "leaveReview": "Leave review",
+    "reviewSubmitted": "Review submitted",
+    "rating": "Rating",
+    "stars": "{count, plural, one {# star} other {# stars}}",
+    "yourReview": "Your review",
+    "reviewPlaceholder": "How was your visit?",
+    "submitReview": "Submit review",
+    "noBookingsFound": "No bookings found for that contact.",
+    "enterContact": "Enter phone or email to find your bookings.",
+    "cancelled": "Booking cancelled.",
+    "thanksReview": "Thanks — review submitted.",
+    "defaultConsentBody": "I agree to the processing of my contact details for this booking and related reminders (GDPR)."
+  },
+  "consent": {
+    "defaultBody": "I agree to the processing of my contact details for this booking and related reminders (GDPR)."
+  },
+  "defaults": {
+    "mainLocation": "Main location"
+  },
+  "dataMode": {
+    "note": "DATABASE_URL unset — using in-memory demo company (not for production)."
   }
 }

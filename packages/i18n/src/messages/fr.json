@@ -17,7 +17,12 @@
     "required": "Obligatoire",
     "min": "min",
     "none": "Aucun",
-    "language": "Langue"
+    "language": "Langue",
+    "copied": "Copié",
+    "copyFailed": "Échec de la copie",
+    "remove": "Retirer",
+    "show": "Afficher",
+    "hide": "Masquer"
   },
   "surfaces": {
     "platform": {
@@ -178,6 +183,69 @@
         "no_show": "absent"
       },
       "aria": "Tableau du jour"
+    },
+    "location": {
+      "title": "Lieux",
+      "subtitle": "Créez des agences et choisissez celle qui est active.",
+      "notFound": "Entreprise introuvable.",
+      "intro": "Gérez toutes les agences. Services, personnel, horaires et le lien public suivent le lieu actif.",
+      "noAddress": "Pas encore d’adresse",
+      "activeBadge": "Actif",
+      "setActive": "Activer",
+      "add": "Ajouter un lieu",
+      "editTitle": "Modifier le lieu",
+      "newTitle": "Nouveau lieu",
+      "editHint": "Mettez à jour cette agence. Vous pouvez l’activer après enregistrement.",
+      "newHint": "Créez une autre agence. Laissez-la inactive jusqu’à ce qu’elle soit prête.",
+      "name": "Nom",
+      "address": "Adresse",
+      "timezone": "Fuseau horaire",
+      "saveActive": "Enregistrer et activer",
+      "created": "Lieu créé.",
+      "updated": "Lieu mis à jour.",
+      "activeSet": "Lieu actif : {name}"
+    },
+    "availability": {
+      "title": "Disponibilité",
+      "navTitle": "Horaires",
+      "subtitle": "Horaires hebdomadaires et blocages pour {location}.",
+      "notFound": "Entreprise introuvable.",
+      "staffForRows": "Personnel pour les nouvelles lignes",
+      "weeklyHours": "Horaires hebdomadaires",
+      "weekday": "Jour",
+      "start": "Début",
+      "end": "Fin",
+      "addRule": "Ajouter une règle",
+      "blockouts": "Blocages",
+      "date": "Date",
+      "addBlockout": "Ajouter un blocage journée entière",
+      "closedAllDay": "Fermé toute la journée",
+      "partial": "Partiel",
+      "save": "Enregistrer la disponibilité",
+      "saved": "Disponibilité enregistrée.",
+      "saveFailed": "Échec de l’enregistrement",
+      "staffFallback": "Personnel",
+      "weekdays": {
+        "0": "Dim",
+        "1": "Lun",
+        "2": "Mar",
+        "3": "Mer",
+        "4": "Jeu",
+        "5": "Ven",
+        "6": "Sam"
+      }
+    },
+    "reviews": {
+      "title": "Avis",
+      "subtitle": "Retours après réservations terminées.",
+      "notFound": "Entreprise introuvable.",
+      "intro": "Avis clients après réservations terminées. Masquer est un stub de modération (pas de suppression).",
+      "loading": "Chargement des avis…",
+      "empty": "Pas encore d’avis.",
+      "anyStaff": "N’importe qui",
+      "hidden": "masqué",
+      "hiddenStatus": "Avis masqué.",
+      "visibleStatus": "Avis visible."
     }
   },
   "book": {
@@ -212,6 +280,35 @@
     "confirmedTitle": "Vous êtes réservé",
     "confirmedHint": "Confirmation envoyée par e-mail (pas de SMS).",
     "bookAnother": "Réserver à nouveau",
-    "ref": "Réf. {id}"
+    "ref": "Réf. {id}",
+    "lookupIntro": "Retrouvez vos réservations {company} avec le téléphone ou l’e-mail utilisés à la confirmation. Annulez à tout moment (sans limite). Après une visite terminée, vous pouvez laisser un avis.",
+    "findBookings": "Trouver mes réservations",
+    "lookingUp": "Recherche…",
+    "bookAgain": "Réserver à nouveau",
+    "upcoming": "À venir",
+    "past": "Passées",
+    "none": "Aucune",
+    "cancelBooking": "Annuler la réservation",
+    "leaveReview": "Laisser un avis",
+    "reviewSubmitted": "Avis envoyé",
+    "rating": "Note",
+    "stars": "{count, plural, one {# étoile} other {# étoiles}}",
+    "yourReview": "Votre avis",
+    "reviewPlaceholder": "Comment s’est passé votre visite ?",
+    "submitReview": "Envoyer l’avis",
+    "noBookingsFound": "Aucune réservation pour ce contact.",
+    "enterContact": "Saisissez téléphone ou e-mail pour trouver vos réservations.",
+    "cancelled": "Réservation annulée.",
+    "thanksReview": "Merci — avis envoyé.",
+    "defaultConsentBody": "J’accepte le traitement de mes coordonnées pour cette réservation et les rappels associés (RGPD)."
+  },
+  "consent": {
+    "defaultBody": "J’accepte le traitement de mes coordonnées pour cette réservation et les rappels associés (RGPD)."
+  },
+  "defaults": {
+    "mainLocation": "Lieu principal"
+  },
+  "dataMode": {
+    "note": "DATABASE_URL non défini — entreprise démo en mémoire (pas pour la production)."
   }
 }

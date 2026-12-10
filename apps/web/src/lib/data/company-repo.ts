@@ -29,6 +29,11 @@ import type {
   UpsertStaffInput,
 } from "@booking/domain";
 import { and, asc, eq, inArray } from "drizzle-orm";
+import { getMessages, type AppLocale } from "@booking/i18n";
+import {
+  DEFAULT_CONSENT_BODY_EN,
+  mainLocationName,
+} from "@/lib/i18n/defaults";
 import { DEMO } from "./demo-ids";
 import {
   getMemoryBundleById,
@@ -1159,6 +1164,10 @@ export async function onboardOwnerCompany(
   const trialEndsAt = addDaysIso(TRIAL_DAYS);
   const description = input.description?.trim() ? input.description.trim() : null;
   const now = nowIso();
+  const locationLabel = mainLocationName(input.defaultLocale);
+  const consentBody =
+    getMessages(input.defaultLocale as AppLocale).consent.defaultBody ??
+    DEFAULT_CONSENT_BODY_EN;
 
   if (isMemoryMockMode()) {
     const existing = listMemoryBundles().find((b) => b.company.slug === input.slug);
@@ -1185,7 +1194,7 @@ export async function onboardOwnerCompany(
       location: {
         id: locationId,
         companyId,
-        name: "Main location",
+        name: locationLabel,
         address: null,
         timezone: "Europe/Kyiv",
         isActive: true,
@@ -1196,7 +1205,7 @@ export async function onboardOwnerCompany(
         {
           id: locationId,
           companyId,
-          name: "Main location",
+          name: locationLabel,
           address: null,
           timezone: "Europe/Kyiv",
           isActive: true,
@@ -1225,7 +1234,7 @@ export async function onboardOwnerCompany(
           companyId,
           version: "v1",
           locale: input.defaultLocale,
-          body: "I agree to the processing of my contact details for this booking and related reminders (GDPR).",
+          body: consentBody,
           publishedAt: now,
         },
       ],
@@ -1284,7 +1293,7 @@ export async function onboardOwnerCompany(
     await tx.insert(locations).values({
       id: locationId,
       companyId,
-      name: "Main location",
+      name: locationLabel,
       timezone: "Europe/Kyiv",
       isActive: true,
     });
@@ -1301,7 +1310,7 @@ export async function onboardOwnerCompany(
       companyId,
       version: "v1",
       locale: input.defaultLocale,
-      body: "I agree to the processing of my contact details for this booking and related reminders (GDPR).",
+      body: consentBody,
     });
     await tx.insert(memberships).values({
       id: membershipId,

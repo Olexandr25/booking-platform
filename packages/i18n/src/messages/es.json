@@ -17,7 +17,12 @@
     "required": "Obligatorio",
     "min": "min",
     "none": "Ninguno",
-    "language": "Idioma"
+    "language": "Idioma",
+    "copied": "Copiado",
+    "copyFailed": "Error al copiar",
+    "remove": "Quitar",
+    "show": "Mostrar",
+    "hide": "Ocultar"
   },
   "surfaces": {
     "platform": {
@@ -178,6 +183,69 @@
         "no_show": "no presentado"
       },
       "aria": "Tablero del día"
+    },
+    "location": {
+      "title": "Ubicaciones",
+      "subtitle": "Crea sucursales y elige la activa.",
+      "notFound": "Empresa no encontrada.",
+      "intro": "Gestiona todas las sucursales. Servicios, personal, horario y el enlace público siguen la ubicación activa.",
+      "noAddress": "Sin dirección aún",
+      "activeBadge": "Activa",
+      "setActive": "Activar",
+      "add": "Añadir ubicación",
+      "editTitle": "Editar ubicación",
+      "newTitle": "Nueva ubicación",
+      "editHint": "Actualiza esta sucursal. Opcionalmente actívala al guardar.",
+      "newHint": "Crea otra sucursal. Déjala inactiva hasta que esté lista.",
+      "name": "Nombre",
+      "address": "Dirección",
+      "timezone": "Zona horaria",
+      "saveActive": "Guardar y activar",
+      "created": "Ubicación creada.",
+      "updated": "Ubicación actualizada.",
+      "activeSet": "Ubicación activa: {name}"
+    },
+    "availability": {
+      "title": "Disponibilidad",
+      "navTitle": "Horario",
+      "subtitle": "Horario semanal y bloqueos para {location}.",
+      "notFound": "Empresa no encontrada.",
+      "staffForRows": "Personal para filas nuevas",
+      "weeklyHours": "Horario semanal",
+      "weekday": "Día",
+      "start": "Inicio",
+      "end": "Fin",
+      "addRule": "Añadir regla semanal",
+      "blockouts": "Bloqueos",
+      "date": "Fecha",
+      "addBlockout": "Añadir bloqueo de día completo",
+      "closedAllDay": "Cerrado todo el día",
+      "partial": "Parcial",
+      "save": "Guardar disponibilidad",
+      "saved": "Disponibilidad guardada.",
+      "saveFailed": "Error al guardar",
+      "staffFallback": "Personal",
+      "weekdays": {
+        "0": "Dom",
+        "1": "Lun",
+        "2": "Mar",
+        "3": "Mié",
+        "4": "Jue",
+        "5": "Vie",
+        "6": "Sáb"
+      }
+    },
+    "reviews": {
+      "title": "Reseñas",
+      "subtitle": "Opiniones de reservas completadas.",
+      "notFound": "Empresa no encontrada.",
+      "intro": "Reseñas de clientes tras reservas completadas. Ocultar es un stub de moderación (sin borrar).",
+      "loading": "Cargando reseñas…",
+      "empty": "Aún no hay reseñas.",
+      "anyStaff": "Cualquier personal",
+      "hidden": "oculta",
+      "hiddenStatus": "Reseña ocultada.",
+      "visibleStatus": "Reseña visible."
     }
   },
   "book": {
@@ -212,6 +280,35 @@
     "confirmedTitle": "Reserva hecha",
     "confirmedHint": "Confirmación enviada por email (sin SMS).",
     "bookAnother": "Reservar otra vez",
-    "ref": "Ref. {id}"
+    "ref": "Ref. {id}",
+    "lookupIntro": "Busca tus reservas de {company} con el teléfono o email usados al confirmar. Cancela en cualquier momento (sin límite). Tras visitas completadas puedes dejar una reseña.",
+    "findBookings": "Buscar mis reservas",
+    "lookingUp": "Buscando…",
+    "bookAgain": "Reservar otra vez",
+    "upcoming": "Próximas",
+    "past": "Pasadas",
+    "none": "Ninguna",
+    "cancelBooking": "Cancelar reserva",
+    "leaveReview": "Dejar reseña",
+    "reviewSubmitted": "Reseña enviada",
+    "rating": "Valoración",
+    "stars": "{count, plural, one {# estrella} other {# estrellas}}",
+    "yourReview": "Tu reseña",
+    "reviewPlaceholder": "¿Cómo fue tu visita?",
+    "submitReview": "Enviar reseña",
+    "noBookingsFound": "No hay reservas para ese contacto.",
+    "enterContact": "Introduce teléfono o email para encontrar reservas.",
+    "cancelled": "Reserva cancelada.",
+    "thanksReview": "Gracias — reseña enviada.",
+    "defaultConsentBody": "Acepto el tratamiento de mis datos de contacto para esta reserva y recordatorios relacionados (RGPD)."
+  },
+  "consent": {
+    "defaultBody": "Acepto el tratamiento de mis datos de contacto para esta reserva y recordatorios relacionados (RGPD)."
+  },
+  "defaults": {
+    "mainLocation": "Ubicación principal"
+  },
+  "dataMode": {
+    "note": "DATABASE_URL no definida — empresa demo en memoria (no para producción)."
   }
 }

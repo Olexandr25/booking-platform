@@ -17,6 +17,7 @@ import {
 import { CopyLinkButton } from "@/components/share/CopyLinkButton";
 import { BookingContactsForm } from "@/components/book/BookingContactsForm";
 import type { BookingContactsFormValues } from "@/lib/forms/booking-contacts";
+import { isDefaultConsentBody } from "@/lib/i18n/defaults";
 import { useBookSlots, useCreateBooking } from "@/lib/query/book";
 import styles from "../company/forms.module.css";
 
@@ -423,7 +424,11 @@ export function BookingFlow({
           ) : null}
           <BookingContactsForm
             consentVersion={consent?.version ?? wizard.consentVersion}
-            consentBody={consent?.body ?? t("consentUnavailable")}
+            consentBody={
+              !consent?.body || isDefaultConsentBody(consent.body)
+                ? t("defaultConsentBody")
+                : consent.body
+            }
             defaultValues={{
               name: wizard.contactName,
               phone: wizard.contactPhone,

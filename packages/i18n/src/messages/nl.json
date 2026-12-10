@@ -17,7 +17,12 @@
     "required": "Verplicht",
     "min": "min",
     "none": "Geen",
-    "language": "Taal"
+    "language": "Taal",
+    "copied": "Gekopieerd",
+    "copyFailed": "Kopiëren mislukt",
+    "remove": "Verwijderen",
+    "show": "Tonen",
+    "hide": "Verbergen"
   },
   "surfaces": {
     "platform": {
@@ -178,6 +183,69 @@
         "no_show": "no-show"
       },
       "aria": "Dagbord"
+    },
+    "location": {
+      "title": "Locaties",
+      "subtitle": "Maak vestigingen aan en kies welke actief is.",
+      "notFound": "Bedrijf niet gevonden.",
+      "intro": "Beheer alle vestigingen. Diensten, personeel, tijden en de publieke link volgen de actieve locatie.",
+      "noAddress": "Nog geen adres",
+      "activeBadge": "Actief",
+      "setActive": "Actief maken",
+      "add": "Locatie toevoegen",
+      "editTitle": "Locatie bewerken",
+      "newTitle": "Nieuwe locatie",
+      "editHint": "Werk deze vestiging bij. Optioneel actief maken na opslaan.",
+      "newHint": "Maak nog een vestiging. Laat inactief tot je klaar bent.",
+      "name": "Naam",
+      "address": "Adres",
+      "timezone": "Tijdzone",
+      "saveActive": "Opslaan & actief maken",
+      "created": "Locatie aangemaakt.",
+      "updated": "Locatie bijgewerkt.",
+      "activeSet": "Actieve locatie: {name}"
+    },
+    "availability": {
+      "title": "Beschikbaarheid",
+      "navTitle": "Tijden",
+      "subtitle": "Weekuren en blokkades voor {location}.",
+      "notFound": "Bedrijf niet gevonden.",
+      "staffForRows": "Personeel voor nieuwe rijen",
+      "weeklyHours": "Weekuren",
+      "weekday": "Weekdag",
+      "start": "Start",
+      "end": "Einde",
+      "addRule": "Weekregel toevoegen",
+      "blockouts": "Blokkades",
+      "date": "Datum",
+      "addBlockout": "Hele-dag blokkade toevoegen",
+      "closedAllDay": "Hele dag gesloten",
+      "partial": "Gedeeltelijk",
+      "save": "Beschikbaarheid opslaan",
+      "saved": "Beschikbaarheid opgeslagen.",
+      "saveFailed": "Opslaan mislukt",
+      "staffFallback": "Personeel",
+      "weekdays": {
+        "0": "Zo",
+        "1": "Ma",
+        "2": "Di",
+        "3": "Wo",
+        "4": "Do",
+        "5": "Vr",
+        "6": "Za"
+      }
+    },
+    "reviews": {
+      "title": "Reviews",
+      "subtitle": "Feedback na voltooide boekingen.",
+      "notFound": "Bedrijf niet gevonden.",
+      "intro": "Klantreviews na voltooide boekingen. Verbergen is een moderatie-stub (geen verwijderen).",
+      "loading": "Reviews laden…",
+      "empty": "Nog geen reviews.",
+      "anyStaff": "Eender wie",
+      "hidden": "verborgen",
+      "hiddenStatus": "Review verborgen.",
+      "visibleStatus": "Review zichtbaar."
     }
   },
   "book": {
@@ -212,6 +280,35 @@
     "confirmedTitle": "Je bent geboekt",
     "confirmedHint": "Bevestiging per e-mail (geen sms).",
     "bookAnother": "Nog een boeking",
-    "ref": "Ref. {id}"
+    "ref": "Ref. {id}",
+    "lookupIntro": "Zoek je {company}-boekingen met de telefoon of e-mail van de bevestiging. Annuleer wanneer je wilt (geen limiet). Na voltooide bezoeken kun je een review achterlaten.",
+    "findBookings": "Mijn boekingen zoeken",
+    "lookingUp": "Zoeken…",
+    "bookAgain": "Opnieuw boeken",
+    "upcoming": "Komend",
+    "past": "Voorbij",
+    "none": "Geen",
+    "cancelBooking": "Boeking annuleren",
+    "leaveReview": "Review achterlaten",
+    "reviewSubmitted": "Review ingediend",
+    "rating": "Beoordeling",
+    "stars": "{count, plural, one {# ster} other {# sterren}}",
+    "yourReview": "Jouw review",
+    "reviewPlaceholder": "Hoe was je bezoek?",
+    "submitReview": "Review indienen",
+    "noBookingsFound": "Geen boekingen voor dat contact.",
+    "enterContact": "Voer telefoon of e-mail in om boekingen te vinden.",
+    "cancelled": "Boeking geannuleerd.",
+    "thanksReview": "Bedankt — review ingediend.",
+    "defaultConsentBody": "Ik ga akkoord met de verwerking van mijn contactgegevens voor deze boeking en gerelateerde herinneringen (AVG)."
+  },
+  "consent": {
+    "defaultBody": "Ik ga akkoord met de verwerking van mijn contactgegevens voor deze boeking en gerelateerde herinneringen (AVG)."
+  },
+  "defaults": {
+    "mainLocation": "Hoofdlocatie"
+  },
+  "dataMode": {
+    "note": "DATABASE_URL ontbreekt — in-memory demobedrijf (niet voor productie)."
   }
 }

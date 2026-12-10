@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import {
   useCancelClientBooking,
@@ -10,8 +11,8 @@ import {
 } from "@/lib/query/book";
 import styles from "../company/forms.module.css";
 
-function formatWhen(iso: string, timeZone: string): string {
-  return new Intl.DateTimeFormat(undefined, {
+function formatWhen(iso: string, timeZone: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
     timeZone,
     dateStyle: "medium",
     timeStyle: "short",
@@ -27,16 +28,15 @@ export function MyBookings({
   companyName: string;
   initialEmail?: string | null;
 }) {
+  const t = useTranslations("book");
+  const tCommon = useTranslations("common");
+  const locale = useLocale();
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState(initialEmail ?? "");
   const [lookupKey, setLookupKey] = useState<{
     phone: string;
     email: string;
-  } | null>(
-    initialEmail
-      ? { phone: "", email: initialEmail }
-      : null,
-  );
+  } | null>(initialEmail ? { phone: "", email: initialEmail } : null);
   const [status, setStatus] = useState<string | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
   const [reviewDraft, setReviewDraft] = useState<{
@@ -55,7 +55,8 @@ export function MyBookings({
 
   const upcoming = bookingsQuery.data?.upcoming ?? [];
   const past = bookingsQuery.data?.past ?? [];
-  const loaded = Boolean(lookupKey) && !bookingsQuery.isLoading && !bookingsQuery.isError;
+  const loaded =
+    Boolean(lookupKey) && !bookingsQuery.isLoading && !bookingsQuery.isError;
   const loading = bookingsQuery.isFetching;
   const error =
     localError ??
@@ -71,13 +72,13 @@ export function MyBookings({
       past.length === 0 &&
       !bookingsQuery.isFetching
     ) {
-      setStatus("No bookings found for that contact.");
+      setStatus(t("noBookingsFound"));
     }
-  }, [loaded, upcoming.length, past.length, bookingsQuery.isFetching]);
+  }, [loaded, upcoming.length, past.length, bookingsQuery.isFetching, t]);
 
   function runLookup() {
     if (!phone.trim() && !email.trim()) {
-      setLocalError("Enter phone or email to find your bookings.");
+      setLocalError(t("enterContact"));
       setLookupKey(null);
       return;
     }
@@ -94,7 +95,7 @@ export function MyBookings({
         phone: phone.trim() || undefined,
         email: email.trim() || undefined,
       });
-      setStatus("Booking cancelled.");
+      setStatus(t("cancelled"));
       await bookingsQuery.refetch();
     } catch {
       // error surfaced via mutation state
@@ -112,7 +113,7 @@ export function MyBookings({
         phone: phone.trim() || undefined,
         email: email.trim() || undefined,
       });
-      setStatus("Thanks — review submitted.");
+      setStatus(t("thanksReview"));
       setReviewDraft(null);
       await bookingsQuery.refetch();
     } catch {
@@ -129,12 +130,14 @@ export function MyBookings({
       <section className={styles.stack}>
         <h3 style={{ margin: 0, fontSize: "1.05rem" }}>{title}</h3>
         {items.length === 0 ? (
-          <p className={styles.muted}>None</p>
+          <p className={styles.muted}>{t("none")}</p>
         ) : (
           <ul className={styles.list}>
             {items.map((booking) => (
               <li key={booking.id} className={styles.listItem}>
-                <strong>{formatWhen(booking.startsAt, booking.timezone)}</strong>
+                <strong>
+                  {formatWhen(booking.startsAt, booking.timezone, locale)}
+                </strong>
                 <div>
                   {booking.serviceNames.join(", ")} · {booking.staffDisplayName}
                 </div>
@@ -149,7 +152,7 @@ export function MyBookings({
                       disabled={cancelBookingMut.isPending}
                       onClick={() => void cancelBooking(booking)}
                     >
-                      Cancel booking
+                      {t("cancelBooking")}
                     </button>
                   </div>
                 ) : null}
@@ -166,17 +169,17 @@ export function MyBookings({
                         })
                       }
                     >
-                      Leave review
+                      {t("leaveReview")}
                     </button>
                   </div>
                 ) : null}
                 {booking.reviewId ? (
-                  <div className={styles.muted}>Review submitted</div>
+                  <div className={styles.muted}>{t("reviewSubmitted")}</div>
                 ) : null}
                 {reviewDraft?.bookingId === booking.id ? (
                   <div className={styles.stack} style={{ marginTop: "0.5rem" }}>
                     <div className={styles.field}>
-                      <label htmlFor={`rating-${booking.id}`}>Rating</label>
+                      <label htmlFor={`rating-${booking.id}`}>{t("rating")}</label>
                       <select
                         id={`rating-${booking.id}`}
                         value={reviewDraft.rating}
@@ -189,13 +192,15 @@ export function MyBookings({
                       >
                         {[5, 4, 3, 2, 1].map((n) => (
                           <option key={n} value={n}>
-                            {n} star{n === 1 ? "" : "s"}
+                            {t("stars", { count: n })}
                           </option>
                         ))}
                       </select>
                     </div>
                     <div className={styles.field}>
-                      <label htmlFor={`body-${booking.id}`}>Your review</label>
+                      <label htmlFor={`body-${booking.id}`}>
+                        {t("yourReview")}
+                      </label>
                       <textarea
                         id={`body-${booking.id}`}
                         rows={3}
@@ -206,7 +211,7 @@ export function MyBookings({
                             body: e.target.value,
                           })
                         }
-                        placeholder="How was your visit?"
+                        placeholder={t("reviewPlaceholder")}
                       />
                     </div>
                     <div className={styles.actions}>
@@ -218,14 +223,14 @@ export function MyBookings({
                         }
                         onClick={() => void submitReview()}
                       >
-                        Submit review
+                        {t("submitReview")}
                       </button>
                       <button
                         type="button"
                         className={styles.buttonSecondary}
                         onClick={() => setReviewDraft(null)}
                       >
-                        Cancel
+                        {tCommon("cancel")}
                       </button>
                     </div>
                   </div>
@@ -241,14 +246,12 @@ export function MyBookings({
   return (
     <div className={styles.stack}>
       <p className={styles.muted} style={{ margin: 0 }}>
-        Look up your {companyName} bookings with the phone or email used at
-        confirm. Cancel anytime (no time limit). After completed visits you can
-        leave a review.
+        {t("lookupIntro", { company: companyName })}
       </p>
 
       <div className={styles.stack}>
         <label className={styles.field}>
-          <span>Phone</span>
+          <span>{t("phone")}</span>
           <input
             type="tel"
             value={phone}
@@ -258,7 +261,7 @@ export function MyBookings({
           />
         </label>
         <label className={styles.field}>
-          <span>Email</span>
+          <span>{t("email")}</span>
           <input
             type="email"
             value={email}
@@ -274,10 +277,10 @@ export function MyBookings({
             onClick={runLookup}
             disabled={loading}
           >
-            {loading ? "Looking up…" : "Find my bookings"}
+            {loading ? t("lookingUp") : t("findBookings")}
           </button>
           <Link href={`/book/${companySlug}`} className={styles.buttonSecondary}>
-            Book again
+            {t("bookAgain")}
           </Link>
         </div>
       </div>
@@ -287,8 +290,8 @@ export function MyBookings({
 
       {loaded ? (
         <>
-          {renderList("Upcoming", upcoming, true)}
-          {renderList("Past", past, false)}
+          {renderList(t("upcoming"), upcoming, true)}
+          {renderList(t("past"), past, false)}
         </>
       ) : null}
     </div>

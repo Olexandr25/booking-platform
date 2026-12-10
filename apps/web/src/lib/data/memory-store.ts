@@ -200,7 +200,7 @@ export function createDemoBundle(): CompanyBundle {
         companyId: DEMO.companyId,
         version: "v1",
         locale: "en",
-        body: "I agree to the processing of my contact details for this booking and related reminders (GDPR).",
+        body: "I agree to the processing of my contact details for this booking and related reminders (GDPR).", // default template; UI localizes via i18n
         publishedAt: now,
       },
     ],
