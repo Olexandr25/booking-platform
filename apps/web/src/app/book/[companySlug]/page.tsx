@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { SurfaceShell } from "@booking/ui";
+import { getTranslations } from "next-intl/server";
+import { ClientShell } from "@/components/book/ClientShell";
 import { BookingFlow } from "@/components/book/BookingFlow";
 import { parseBookDeepLink } from "@/lib/booking/deep-links";
 import { getCompanyBundleBySlug } from "@/lib/data/company-repo";
@@ -25,21 +26,18 @@ function toURLSearchParams(
 }
 
 export default async function BookCompanyPage({ params, searchParams }: Props) {
+  const t = await getTranslations("book");
   const { companySlug } = await params;
   const query = parseBookDeepLink(toURLSearchParams(await searchParams));
   const bundle = await getCompanyBundleBySlug(companySlug);
 
   if (!bundle) {
     return (
-      <SurfaceShell
-        variant="client"
-        title="Not found"
-        subtitle="This booking link is unknown or inactive."
-      >
+      <ClientShell title={t("notFoundTitle")} subtitle={t("notFoundSubtitle")}>
         <div className="placeholder-panel">
-          <p>Ask the business for a fresh invite link.</p>
+          <p>{t("notFoundHint")}</p>
         </div>
-      </SurfaceShell>
+      </ClientShell>
     );
   }
 
@@ -49,15 +47,20 @@ export default async function BookCompanyPage({ params, searchParams }: Props) {
       b.publishedAt.localeCompare(a.publishedAt),
     )[0] ?? null;
 
+  const subtitleParts = [
+    bundle.location.name,
+    bundle.location.address,
+    bundle.company.description?.trim() || null,
+  ].filter(Boolean);
+
   return (
-    <SurfaceShell
-      variant="client"
+    <ClientShell
       title={bundle.company.name}
-      subtitle={`${bundle.location.name}${bundle.location.address ? ` · ${bundle.location.address}` : ""}`}
+      subtitle={subtitleParts.join(" · ")}
     >
       <div className="placeholder-panel">
         <p style={{ marginTop: 0 }}>
-          <Link href={`/book/${bundle.company.slug}/me`}>My bookings</Link>
+          <Link href={`/book/${bundle.company.slug}/me`}>{t("myBookings")}</Link>
         </p>
         <BookingFlow
           companySlug={bundle.company.slug}
@@ -79,6 +82,6 @@ export default async function BookCompanyPage({ params, searchParams }: Props) {
           initialStaffId={query.staffId}
         />
       </div>
-    </SurfaceShell>
+    </ClientShell>
   );
 }

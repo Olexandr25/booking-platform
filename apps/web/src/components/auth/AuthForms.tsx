@@ -8,8 +8,9 @@ import {
   signInInputSchema,
 } from "@booking/domain";
 import { Button, Card, CardContent, Input, Label } from "@booking/ui";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import {
@@ -18,6 +19,7 @@ import {
   useSetPassword,
   useSignIn,
 } from "@/lib/query/auth";
+import { slugifyCompanyName } from "@/lib/slug";
 
 type Mode = "sign-in" | "register";
 
@@ -32,16 +34,17 @@ type AuthFormsProps = {
 };
 
 const signInFormSchema = signInInputSchema;
-const registerFormSchema = registerInputSchema;
 
 type SignInValues = z.infer<typeof signInFormSchema>;
-type RegisterValues = z.infer<typeof registerFormSchema>;
+type RegisterValues = z.infer<typeof registerInputSchema>;
 
 export function AuthForms({
   surface,
   initialMode = "sign-in",
   demoHints,
 }: AuthFormsProps) {
+  const t = useTranslations("auth");
+  const tCommon = useTranslations("common");
   const router = useRouter();
   const [mode, setMode] = useState<Mode>(initialMode);
   const [message, setMessage] = useState<string | null>(null);
@@ -60,13 +63,25 @@ export function AuthForms({
   });
 
   const registerForm = useForm<RegisterValues>({
-    resolver: zodResolver(registerFormSchema),
+    resolver: zodResolver(registerInputSchema),
     defaultValues: {
       email: defaultEmail,
       password: defaultPassword,
       name: "",
+      companyName: "",
+      companySlug: "",
+      companyDescription: "",
+      companyLocale: "en",
     },
   });
+
+  const companyName = registerForm.watch("companyName");
+  useEffect(() => {
+    if (surface !== "company" || mode !== "register") return;
+    registerForm.setValue("companySlug", slugifyCompanyName(companyName || ""), {
+      shouldValidate: Boolean(companyName),
+    });
+  }, [companyName, mode, registerForm, surface]);
 
   const signIn = useSignIn();
   const registerMut = useRegister();
@@ -90,10 +105,29 @@ export function AuthForms({
     setError(null);
     setMessage(null);
     try {
-      await registerMut.mutateAsync({
-        ...values,
-        name: values.name || undefined,
-      });
+      if (surface === "company") {
+        const companyName = values.companyName?.trim();
+        const companySlug = values.companySlug?.trim();
+        if (!companyName || !companySlug) {
+          setError(t("companyName"));
+          return;
+        }
+        await registerMut.mutateAsync({
+          email: values.email,
+          password: values.password,
+          name: values.name || undefined,
+          companyName,
+          companySlug,
+          companyDescription: values.companyDescription?.trim() || null,
+          companyLocale: values.companyLocale ?? "en",
+        });
+      } else {
+        await registerMut.mutateAsync({
+          email: values.email,
+          password: values.password,
+          name: values.name || undefined,
+        });
+      }
       router.push(surface === "platform" ? "/platform" : "/app");
       router.refresh();
     } catch (err) {
@@ -111,12 +145,12 @@ export function AuthForms({
         : registerForm.getValues("email");
     const parsed = magicLinkInputSchema.safeParse({ email });
     if (!parsed.success) {
-      setError(parsed.error.flatten().formErrors.join("; ") || "Invalid email");
+      setError(t("invalidEmail"));
       return;
     }
     try {
       const data = await magicLink.mutateAsync(parsed.data);
-      setMessage(data.message ?? "Check your email for a set-password link.");
+      setMessage(data.message ?? t("magicLink"));
       if (data.setPasswordPath) setMagicPath(data.setPasswordPath);
     } catch (err) {
       setError((err as Error).message);
@@ -131,22 +165,24 @@ export function AuthForms({
   return (
     <Card>
       <CardContent className="space-y-4 pt-6">
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             type="button"
             variant={mode === "sign-in" ? "default" : "secondary"}
             disabled={busy || mode === "sign-in"}
             onClick={() => setMode("sign-in")}
+            className="min-h-10"
           >
-            Sign in
+            {t("signIn")}
           </Button>
           <Button
             type="button"
             variant={mode === "register" ? "default" : "secondary"}
             disabled={busy || mode === "register"}
             onClick={() => setMode("register")}
+            className="min-h-10"
           >
-            Register
+            {t("register")}
           </Button>
         </div>
 
@@ -157,11 +193,12 @@ export function AuthForms({
             noValidate
           >
             <div className="space-y-2">
-              <Label htmlFor="auth-email">Email</Label>
+              <Label htmlFor="auth-email">{t("email")}</Label>
               <Input
                 id="auth-email"
                 type="email"
                 autoComplete="email"
+                className="h-10"
                 aria-invalid={!!signInForm.formState.errors.email}
                 {...signInForm.register("email")}
               />
@@ -172,11 +209,12 @@ export function AuthForms({
               ) : null}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="auth-password">Password</Label>
+              <Label htmlFor="auth-password">{t("password")}</Label>
               <Input
                 id="auth-password"
                 type="password"
                 autoComplete="current-password"
+                className="h-10"
                 aria-invalid={!!signInForm.formState.errors.password}
                 {...signInForm.register("password")}
               />
@@ -186,8 +224,8 @@ export function AuthForms({
                 </p>
               ) : null}
             </div>
-            <Button type="submit" disabled={busy}>
-              Sign in
+            <Button type="submit" disabled={busy} className="min-h-10">
+              {t("signIn")}
             </Button>
           </form>
         ) : (
@@ -196,20 +234,54 @@ export function AuthForms({
             onSubmit={registerForm.handleSubmit(onRegister)}
             noValidate
           >
+            {surface === "company" ? (
+              <p className="m-0 text-sm text-muted-foreground">
+                {t("registerCompanyHint")}
+              </p>
+            ) : null}
             <div className="space-y-2">
-              <Label htmlFor="auth-name">Name</Label>
+              <Label htmlFor="auth-name">{t("name")}</Label>
               <Input
                 id="auth-name"
                 autoComplete="name"
+                className="h-10"
                 {...registerForm.register("name")}
               />
             </div>
+            {surface === "company" ? (
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="auth-company-name">{t("companyName")}</Label>
+                  <Input
+                    id="auth-company-name"
+                    className="h-10"
+                    aria-invalid={!!registerForm.formState.errors.companyName}
+                    {...registerForm.register("companyName")}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="auth-company-slug">{t("companySlug")}</Label>
+                  <Input
+                    id="auth-company-slug"
+                    className="h-10"
+                    aria-invalid={!!registerForm.formState.errors.companySlug}
+                    {...registerForm.register("companySlug")}
+                  />
+                  <p className="text-sm text-muted-foreground">
+                    {t("companySlugHint", {
+                      slug: registerForm.watch("companySlug") || "…",
+                    })}
+                  </p>
+                </div>
+              </>
+            ) : null}
             <div className="space-y-2">
-              <Label htmlFor="auth-email-reg">Email</Label>
+              <Label htmlFor="auth-email-reg">{t("email")}</Label>
               <Input
                 id="auth-email-reg"
                 type="email"
                 autoComplete="email"
+                className="h-10"
                 aria-invalid={!!registerForm.formState.errors.email}
                 {...registerForm.register("email")}
               />
@@ -220,11 +292,12 @@ export function AuthForms({
               ) : null}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="auth-password-reg">Password</Label>
+              <Label htmlFor="auth-password-reg">{t("password")}</Label>
               <Input
                 id="auth-password-reg"
                 type="password"
                 autoComplete="new-password"
+                className="h-10"
                 aria-invalid={!!registerForm.formState.errors.password}
                 {...registerForm.register("password")}
               />
@@ -234,8 +307,8 @@ export function AuthForms({
                 </p>
               ) : null}
             </div>
-            <Button type="submit" disabled={busy}>
-              Create account
+            <Button type="submit" disabled={busy} className="min-h-10">
+              {t("register")}
             </Button>
           </form>
         )}
@@ -245,14 +318,15 @@ export function AuthForms({
           variant="outline"
           disabled={busy || !activeEmail}
           onClick={() => void sendMagicLink()}
+          className="min-h-10"
         >
-          Email me a sign-in link
+          {t("magicLink")}
         </Button>
 
         {demoHints ? (
           <p className="text-sm text-muted-foreground">
             Memory-mock demos: {demoHints.platformEmail} /{" "}
-            {demoHints.companyOwnerEmail} — password{" "}
+            {demoHints.companyOwnerEmail} — {t("password").toLowerCase()}{" "}
             <code>{demoHints.password}</code>
           </p>
         ) : null}
@@ -272,6 +346,9 @@ export function AuthForms({
             Dev link: <a href={magicPath}>{magicPath}</a>
           </p>
         ) : null}
+        {busy ? (
+          <p className="text-sm text-muted-foreground">{tCommon("loading")}</p>
+        ) : null}
       </CardContent>
     </Card>
   );
@@ -282,6 +359,7 @@ const setPasswordFormSchema = setPasswordInputSchema.pick({ password: true });
 type SetPasswordValues = z.infer<typeof setPasswordFormSchema>;
 
 export function SetPasswordForm({ token }: { token?: string }) {
+  const t = useTranslations("auth");
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const setPassword = useSetPassword();
@@ -310,7 +388,7 @@ export function SetPasswordForm({ token }: { token?: string }) {
       ) {
         router.push("/app");
       } else {
-        router.push("/");
+        router.push("/app/onboarding");
       }
       router.refresh();
     } catch (err) {
@@ -322,10 +400,8 @@ export function SetPasswordForm({ token }: { token?: string }) {
     <Card>
       <CardContent className="space-y-4 pt-6">
         <div>
-          <h2 className="font-display text-xl font-medium">Invite / magic link</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Token present: {token ? "yes" : "no"}
-          </p>
+          <h2 className="font-display text-xl font-medium">{t("setPassword")}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{t("inviteHint")}</p>
         </div>
         <form
           className="space-y-4"
@@ -333,11 +409,12 @@ export function SetPasswordForm({ token }: { token?: string }) {
           noValidate
         >
           <div className="space-y-2">
-            <Label htmlFor="set-password">New password</Label>
+            <Label htmlFor="set-password">{t("password")}</Label>
             <Input
               id="set-password"
               type="password"
               autoComplete="new-password"
+              className="h-10"
               aria-invalid={!!form.formState.errors.password}
               {...form.register("password")}
             />
@@ -350,8 +427,9 @@ export function SetPasswordForm({ token }: { token?: string }) {
           <Button
             type="submit"
             disabled={setPassword.isPending || !token}
+            className="min-h-10"
           >
-            Set password
+            {t("setPassword")}
           </Button>
           {error ? (
             <p className="text-sm text-destructive" role="alert">

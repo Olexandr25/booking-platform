@@ -4,6 +4,7 @@ export type CompanyRecord = {
   id: string;
   name: string;
   slug: string;
+  description: string | null;
   defaultLocale: Locale;
   createdAt: string;
   updatedAt: string;
@@ -34,6 +35,7 @@ export type ServiceRecord = {
   locationId: string;
   categoryId: string | null;
   name: string;
+  description: string | null;
   durationMinutes: number;
   priceCents: number | null;
   currency: string;
@@ -47,6 +49,7 @@ export type StaffRecord = {
   /** Linked auth user for staff “own” day-board scope. */
   userId: string | null;
   displayName: string;
+  photoUrl: string | null;
   isActive: boolean;
   serviceIds: string[];
 };

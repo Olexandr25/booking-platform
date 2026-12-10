@@ -62,6 +62,7 @@ function emptyCompanyBundle(input: {
   consentId: string;
   name: string;
   slug: string;
+  description?: string | null;
   defaultLocale: CompanyBundle["company"]["defaultLocale"];
   trialEndsAt: string;
 }): CompanyBundle {
@@ -71,6 +72,7 @@ function emptyCompanyBundle(input: {
       id: input.companyId,
       name: input.name,
       slug: input.slug,
+      description: input.description ?? null,
       defaultLocale: input.defaultLocale,
       createdAt: now,
       updatedAt: now,
@@ -169,6 +171,7 @@ export async function listPlatformCompanies(): Promise<PlatformCompanyRow[]> {
         id: company.id,
         name: company.name,
         slug: company.slug,
+        description: company.description ?? null,
         defaultLocale: company.defaultLocale,
         createdAt: company.createdAt.toISOString(),
         updatedAt: company.updatedAt.toISOString(),

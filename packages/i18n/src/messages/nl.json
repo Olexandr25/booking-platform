@@ -5,37 +5,213 @@
     "continue": "Doorgaan",
     "back": "Terug",
     "save": "Opslaan",
-    "cancel": "Annuleren"
+    "cancel": "Annuleren",
+    "edit": "Bewerken",
+    "delete": "Verwijderen",
+    "add": "Toevoegen",
+    "active": "Actief",
+    "inactive": "Inactief",
+    "copyLink": "Link kopiëren",
+    "saving": "Opslaan…",
+    "optional": "Optioneel",
+    "required": "Verplicht",
+    "min": "min",
+    "none": "Geen",
+    "language": "Taal"
   },
   "surfaces": {
     "platform": {
       "title": "Platform",
-      "subtitle": "Beheer bedrijven, trials en abonnementen."
+      "subtitle": "Bedrijven, trials en abonnementen beheren."
     },
     "company": {
       "title": "Bedrijf",
-      "subtitle": "Diensten, medewerkers en afspraken."
+      "subtitle": "Diensten, personeel en boekingen."
     },
     "client": {
       "title": "Boeken",
-      "subtitle": "Kies diensten en een tijdslot."
+      "subtitle": "Kies diensten en een tijd."
     }
   },
   "auth": {
     "signIn": "Inloggen",
+    "register": "Registreren",
     "email": "E-mail",
     "password": "Wachtwoord",
-    "magicLink": "Stuur mij een inloglink",
+    "name": "Naam",
+    "magicLink": "Stuur me een inloglink",
     "setPassword": "Wachtwoord instellen",
-    "inviteHint": "Gebruik je uitnodiging om een wachtwoord in te stellen."
+    "inviteHint": "Gebruik je uitnodiging om een wachtwoord in te stellen en door te gaan.",
+    "companyName": "Bedrijfsnaam",
+    "companySlug": "Publieke boekingsslug",
+    "companySlugHint": "Boekingslink: /book/{slug}",
+    "registerCompanyHint": "Maak je eigenaarsaccount en bedrijf in één stap.",
+    "invalidEmail": "Ongeldig e-mailadres"
   },
   "nav": {
-    "home": { "full": "Home", "short": "Home" },
-    "profile": { "full": "Profiel", "short": "Profiel" },
-    "location": { "full": "Locaties", "short": "Loc." },
-    "services": { "full": "Diensten", "short": "Dienst" },
-    "staff": { "full": "Medewerkers", "short": "Medew." },
-    "availability": { "full": "Openingstijden", "short": "Tijden" },
-    "reviews": { "full": "Reviews", "short": "Reviews" }
+    "home": {
+      "full": "Home",
+      "short": "Home"
+    },
+    "profile": {
+      "full": "Profiel",
+      "short": "Profiel"
+    },
+    "location": {
+      "full": "Locaties",
+      "short": "Loc."
+    },
+    "services": {
+      "full": "Diensten",
+      "short": "Dienst"
+    },
+    "staff": {
+      "full": "Specialisten",
+      "short": "Pers."
+    },
+    "availability": {
+      "full": "Tijden",
+      "short": "Tijden"
+    },
+    "reviews": {
+      "full": "Reviews",
+      "short": "Rev."
+    },
+    "ariaCompany": "Bedrijf"
+  },
+  "company": {
+    "home": {
+      "activeLocation": "Actieve locatie",
+      "manageLocations": "Locaties beheren",
+      "locationsCount": "{count} locaties",
+      "subscription": "Abonnement",
+      "publicBookLink": "Publieke boekingslink",
+      "clientMyBookings": "Mijn boekingen (klant)",
+      "reviews": "Reviews",
+      "copyBookLink": "Bedrijfsboekingslink kopiëren",
+      "setupTitle": "Setup afronden",
+      "setupSubtitle": "Rond deze stappen af zodat klanten kunnen boeken.",
+      "setupProfile": "Voeg bedrijfsnaam en beschrijving toe",
+      "setupServices": "Voeg minstens één dienst toe",
+      "setupStaff": "Voeg minstens één specialist toe",
+      "setupDone": "Setup klaar — deel je boekingslink.",
+      "goProfile": "Profiel bewerken",
+      "goServices": "Diensten toevoegen",
+      "goStaff": "Specialisten toevoegen"
+    },
+    "profile": {
+      "title": "Profiel",
+      "subtitle": "Naam, beschrijving, slug en standaardtaal.",
+      "name": "Bedrijfsnaam",
+      "description": "Beschrijving",
+      "descriptionHint": "Zichtbaar op de publieke boekingspagina.",
+      "slug": "Publieke slug",
+      "slugHint": "Boekingslink: /book/{slug}",
+      "locale": "Standaardtaal",
+      "save": "Profiel opslaan",
+      "saved": "Profiel opgeslagen.",
+      "notFound": "Bedrijf niet gevonden."
+    },
+    "services": {
+      "title": "Diensten",
+      "subtitle": "Categorieën en diensten voor {location} (alleen weergaveprijzen).",
+      "categories": "Categorieën",
+      "newCategory": "Nieuwe categorie",
+      "categoryPlaceholder": "bijv. Knippen",
+      "addCategory": "Categorie toevoegen",
+      "categoryAdded": "Categorie toegevoegd.",
+      "newService": "Nieuwe dienst",
+      "name": "Naam",
+      "category": "Categorie",
+      "description": "Beschrijving",
+      "duration": "Duur (minuten)",
+      "price": "Prijs (alleen weergave)",
+      "saveService": "Dienst opslaan",
+      "saved": "Dienst opgeslagen.",
+      "notFound": "Bedrijf niet gevonden."
+    },
+    "staff": {
+      "title": "Specialisten",
+      "subtitle": "Mensen die diensten leveren op {location}.",
+      "add": "Specialist toevoegen",
+      "displayName": "Weergavenaam",
+      "photoUrl": "Foto-URL",
+      "photoHint": "Plak een afbeeldingslink (optioneel).",
+      "servicesHint": "Diensten die deze specialist kan leveren",
+      "saved": "Specialist opgeslagen.",
+      "servicesCount": "{count, plural, one {# dienst} other {# diensten}}",
+      "notFound": "Bedrijf niet gevonden."
+    },
+    "onboarding": {
+      "title": "Maak je bedrijf aan",
+      "subtitle": "Zet je boekingspagina op. Details kun je daarna verfijnen.",
+      "name": "Bedrijfsnaam",
+      "description": "Korte beschrijving",
+      "slug": "Publieke slug",
+      "slugHint": "Klanten openen /book/{slug}",
+      "locale": "Standaardtaal",
+      "submit": "Bedrijf aanmaken",
+      "creating": "Aanmaken…",
+      "signedOut": "Log eerst in of registreer om een bedrijf aan te maken.",
+      "goSignIn": "Naar inloggen"
+    },
+    "dayBoard": {
+      "title": "Boekingen vandaag",
+      "subtitle": "Bevestigen, afronden of annuleren · Eigen / Alle",
+      "date": "Datum",
+      "scopeAria": "Personeelsbereik",
+      "allStaff": "Alle",
+      "own": "Eigen",
+      "ownStaff": "Eigen specialist",
+      "loading": "Boekingen laden…",
+      "empty": "Geen boekingen op deze dag.",
+      "guest": "Gast",
+      "confirm": "Bevestigen",
+      "complete": "Afronden",
+      "noShow": "No-show",
+      "cancel": "Annuleren",
+      "status": {
+        "pending": "wachtend",
+        "confirmed": "bevestigd",
+        "completed": "afgerond",
+        "cancelled": "geannuleerd",
+        "no_show": "no-show"
+      },
+      "aria": "Dagbord"
+    }
+  },
+  "book": {
+    "notFoundTitle": "Niet gevonden",
+    "notFoundSubtitle": "Deze boekingslink is onbekend of inactief.",
+    "notFoundHint": "Vraag het bedrijf om een nieuwe link.",
+    "myBookings": "Mijn boekingen",
+    "stepProgress": "Boeken bij {company} · stap {current}/{total}",
+    "durationSuffix": " · {minutes} min",
+    "copyCompanyLink": "Bedrijfslink kopiëren",
+    "copyServiceLink": "Dienstlink kopiëren",
+    "copyStaffLink": "Specialistenlink kopiëren",
+    "blocked": "Dit bedrijf accepteert geen nieuwe boekingen.",
+    "chooseServices": "Kies diensten",
+    "otherCategory": "Overig",
+    "staffOrAny": "Specialist of eender wie",
+    "anyAvailable": "Eender wie beschikbaar",
+    "anyAvailableHint": "We wijzen iemand toe die jouw diensten kan doen.",
+    "dateSlots": "Datum & slots",
+    "dateLabel": "Datum ({timezone})",
+    "loadingSlots": "Slots laden…",
+    "noSlots": "Geen open slots op deze dag.",
+    "withStaff": "met {name}",
+    "yourDetails": "Jouw gegevens",
+    "name": "Naam",
+    "phone": "Telefoon",
+    "email": "E-mail",
+    "consentLabel": "Ik ga akkoord ({version})",
+    "consentUnavailable": "Toestemmingstekst niet beschikbaar.",
+    "confirming": "Bevestigen…",
+    "confirmBooking": "Boeking bevestigen",
+    "confirmedTitle": "Je bent geboekt",
+    "confirmedHint": "Bevestiging per e-mail (geen sms).",
+    "bookAnother": "Nog een boeking",
+    "ref": "Ref. {id}"
   }
 }

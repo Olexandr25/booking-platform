@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { updateCompanyProfileInputSchema } from "@booking/domain";
+import { localeLabels, locales } from "@booking/i18n";
 import {
   Button,
   Input,
@@ -11,18 +12,20 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Textarea,
 } from "@booking/ui";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import type { CompanyRecord } from "@/lib/data/types";
 import { useUpdateCompanyProfile } from "@/lib/query/company";
 
-const locales = ["en", "uk", "de", "es", "fr", "nl"] as const;
-
 type ProfileValues = z.infer<typeof updateCompanyProfileInputSchema>;
 
 export function ProfileForm({ initial }: { initial: CompanyRecord }) {
+  const t = useTranslations("company.profile");
+  const tCommon = useTranslations("common");
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const updateProfile = useUpdateCompanyProfile();
@@ -32,6 +35,7 @@ export function ProfileForm({ initial }: { initial: CompanyRecord }) {
     defaultValues: {
       name: initial.name,
       slug: initial.slug,
+      description: initial.description ?? "",
       defaultLocale: initial.defaultLocale,
     },
   });
@@ -42,8 +46,11 @@ export function ProfileForm({ initial }: { initial: CompanyRecord }) {
     setStatus(null);
     setError(null);
     try {
-      await updateProfile.mutateAsync(values);
-      setStatus("Profile saved.");
+      await updateProfile.mutateAsync({
+        ...values,
+        description: values.description?.trim() ? values.description.trim() : null,
+      });
+      setStatus(t("saved"));
     } catch (err) {
       setError((err as Error).message);
     }
@@ -56,9 +63,10 @@ export function ProfileForm({ initial }: { initial: CompanyRecord }) {
       noValidate
     >
       <div className="grid gap-1.5">
-        <Label htmlFor="company-name">Company name</Label>
+        <Label htmlFor="company-name">{t("name")}</Label>
         <Input
           id="company-name"
+          className="h-10"
           aria-invalid={!!form.formState.errors.name}
           {...form.register("name")}
         />
@@ -69,14 +77,24 @@ export function ProfileForm({ initial }: { initial: CompanyRecord }) {
         ) : null}
       </div>
       <div className="grid gap-1.5">
-        <Label htmlFor="company-slug">Public slug</Label>
+        <Label htmlFor="company-description">{t("description")}</Label>
+        <Textarea
+          id="company-description"
+          rows={3}
+          {...form.register("description")}
+        />
+        <p className="text-sm text-muted-foreground">{t("descriptionHint")}</p>
+      </div>
+      <div className="grid gap-1.5">
+        <Label htmlFor="company-slug">{t("slug")}</Label>
         <Input
           id="company-slug"
+          className="h-10"
           aria-invalid={!!form.formState.errors.slug}
           {...form.register("slug")}
         />
         <p className="text-sm text-muted-foreground">
-          Booking link: /book/{slug || "…"}
+          {t("slugHint", { slug: slug || "…" })}
         </p>
         {form.formState.errors.slug ? (
           <p className="text-sm text-destructive" role="alert">
@@ -85,19 +103,19 @@ export function ProfileForm({ initial }: { initial: CompanyRecord }) {
         ) : null}
       </div>
       <div className="grid gap-1.5">
-        <Label htmlFor="company-locale">Default locale</Label>
+        <Label htmlFor="company-locale">{t("locale")}</Label>
         <Controller
           control={form.control}
           name="defaultLocale"
           render={({ field }) => (
             <Select value={field.value} onValueChange={field.onChange}>
-              <SelectTrigger id="company-locale">
-                <SelectValue placeholder="Locale" />
+              <SelectTrigger id="company-locale" className="h-10">
+                <SelectValue placeholder={t("locale")} />
               </SelectTrigger>
               <SelectContent>
                 {locales.map((locale) => (
                   <SelectItem key={locale} value={locale}>
-                    {locale}
+                    {localeLabels[locale]}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -111,8 +129,12 @@ export function ProfileForm({ initial }: { initial: CompanyRecord }) {
         ) : null}
       </div>
       <div className="flex flex-wrap gap-2 pt-1">
-        <Button type="submit" disabled={updateProfile.isPending}>
-          {updateProfile.isPending ? "Saving…" : "Save profile"}
+        <Button
+          type="submit"
+          disabled={updateProfile.isPending}
+          className="min-h-10"
+        >
+          {updateProfile.isPending ? tCommon("saving") : t("save")}
         </Button>
       </div>
       {status ? <p className="text-sm text-primary">{status}</p> : null}

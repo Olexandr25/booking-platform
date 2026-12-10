@@ -6,6 +6,7 @@ export type ServiceDraft = {
   id?: string;
   categoryId: string | null;
   name: string;
+  description: string;
   durationMinutes: number;
   priceCents: string;
   currency: string;

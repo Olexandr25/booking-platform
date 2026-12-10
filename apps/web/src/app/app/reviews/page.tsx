@@ -1,5 +1,5 @@
-import { SurfaceShell } from "@booking/ui";
 import { AppNav } from "@/components/company/AppNav";
+import { CompanyShell } from "@/components/company/CompanyShell";
 import { DataModeBanner } from "@/components/company/DataModeBanner";
 import { ReviewsManager } from "@/components/company/ReviewsManager";
 import { getCompanyBundle } from "@/lib/data/company-repo";
@@ -8,15 +8,14 @@ export default async function CompanyReviewsPage() {
   const bundle = await getCompanyBundle();
   if (!bundle) {
     return (
-      <SurfaceShell variant="company" title="Reviews">
+      <CompanyShell title="Reviews">
         <p>Company not found.</p>
-      </SurfaceShell>
+      </CompanyShell>
     );
   }
 
   return (
-    <SurfaceShell
-      variant="company"
+    <CompanyShell
       title="Reviews"
       subtitle="Feedback from completed bookings."
     >
@@ -25,6 +24,6 @@ export default async function CompanyReviewsPage() {
       <div className="placeholder-panel">
         <ReviewsManager />
       </div>
-    </SurfaceShell>
+    </CompanyShell>
   );
 }

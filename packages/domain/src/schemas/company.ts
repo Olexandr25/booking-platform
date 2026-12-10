@@ -9,6 +9,7 @@ export const companySchema = z.object({
     .min(2)
     .max(64)
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  description: z.string().max(2000).nullable().optional(),
   defaultLocale: localeSchema.default("en"),
   createdAt: z.coerce.date(),
   updatedAt: z.coerce.date(),

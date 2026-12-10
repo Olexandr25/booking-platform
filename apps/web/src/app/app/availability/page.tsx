@@ -1,6 +1,6 @@
-import { SurfaceShell } from "@booking/ui";
 import { AppNav } from "@/components/company/AppNav";
 import { AvailabilityEditor } from "@/components/company/AvailabilityEditor";
+import { CompanyShell } from "@/components/company/CompanyShell";
 import { DataModeBanner } from "@/components/company/DataModeBanner";
 import { getCompanyBundle } from "@/lib/data/company-repo";
 
@@ -8,15 +8,14 @@ export default async function CompanyAvailabilityPage() {
   const bundle = await getCompanyBundle();
   if (!bundle) {
     return (
-      <SurfaceShell variant="company" title="Hours">
+      <CompanyShell title="Hours">
         <p>Company not found.</p>
-      </SurfaceShell>
+      </CompanyShell>
     );
   }
 
   return (
-    <SurfaceShell
-      variant="company"
+    <CompanyShell
       title="Availability"
       subtitle={`Weekly hours and blockouts for ${bundle.location.name}.`}
     >
@@ -29,6 +28,6 @@ export default async function CompanyAvailabilityPage() {
           staff={bundle.staff}
         />
       </div>
-    </SurfaceShell>
+    </CompanyShell>
   );
 }

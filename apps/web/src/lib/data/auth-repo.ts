@@ -176,7 +176,18 @@ export async function registerUser(
     });
   }
 
-  return { session: toSession(user, []) };
+  if (input.companyName && input.companySlug) {
+    const { onboardOwnerCompany } = await import("./company-repo");
+    await onboardOwnerCompany(user.id, {
+      name: input.companyName,
+      slug: input.companySlug,
+      description: input.companyDescription ?? null,
+      defaultLocale: input.companyLocale ?? "en",
+    });
+  }
+
+  const membershipsForUser = await listMembershipsForUser(user.id);
+  return { session: toSession(user, membershipsForUser) };
 }
 
 export async function signInUser(

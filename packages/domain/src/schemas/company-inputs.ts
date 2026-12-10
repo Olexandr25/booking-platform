@@ -8,11 +8,24 @@ export const updateCompanyProfileInputSchema = z.object({
     .min(2)
     .max(64)
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  description: z.string().max(2000).optional().nullable(),
   defaultLocale: localeSchema,
 });
 export type UpdateCompanyProfileInput = z.infer<
   typeof updateCompanyProfileInputSchema
 >;
+
+export const onboardCompanyInputSchema = z.object({
+  name: z.string().min(1).max(200),
+  slug: z
+    .string()
+    .min(2)
+    .max(64)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  description: z.string().max(2000).optional().nullable(),
+  defaultLocale: localeSchema,
+});
+export type OnboardCompanyInput = z.infer<typeof onboardCompanyInputSchema>;
 
 export const updateActiveLocationInputSchema = z.object({
   name: z.string().min(1).max(200),
@@ -50,6 +63,7 @@ export const upsertServiceInputSchema = z.object({
   id: z.string().uuid().optional(),
   categoryId: z.string().uuid().nullable().optional(),
   name: z.string().min(1).max(200),
+  description: z.string().max(2000).optional().nullable(),
   durationMinutes: z.number().int().positive().max(24 * 60),
   priceCents: z.number().int().nonnegative().nullable().optional(),
   currency: z.string().length(3).default("EUR"),
@@ -60,6 +74,7 @@ export type UpsertServiceInput = z.infer<typeof upsertServiceInputSchema>;
 export const upsertStaffInputSchema = z.object({
   id: z.string().uuid().optional(),
   displayName: z.string().min(1).max(200),
+  photoUrl: z.string().max(2000).optional().nullable(),
   isActive: z.boolean().default(true),
   serviceIds: z.array(z.string().uuid()).default([]),
 });

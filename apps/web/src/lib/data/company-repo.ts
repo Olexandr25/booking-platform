@@ -1,4 +1,4 @@
-import { createDb } from "@booking/db";
+import { createDb, TRIAL_DAYS } from "@booking/db";
 import {
   availabilityExceptions,
   availabilityRules,
@@ -8,6 +8,7 @@ import {
   consentTexts,
   emailOutbox,
   locations,
+  memberships,
   reviews,
   serviceCategories,
   services,
@@ -19,6 +20,7 @@ import type {
   ActivateLocationInput,
   AvailabilityBlockoutInput,
   AvailabilityRuleInput,
+  OnboardCompanyInput,
   UpdateActiveLocationInput,
   UpdateCompanyProfileInput,
   UpsertCategoryInput,
@@ -31,7 +33,10 @@ import { DEMO } from "./demo-ids";
 import {
   getMemoryBundleById,
   getMemoryBundleBySlug,
+  getMemoryRegistry,
   getMemoryStore,
+  listMemoryBundles,
+  upsertMemoryBundle,
 } from "./memory-store";
 import { getDataSourceMode, isMemoryMockMode } from "./mode";
 import type {
@@ -58,6 +63,12 @@ function nowIso(): string {
   return new Date().toISOString();
 }
 
+function addDaysIso(days: number, from = new Date()): string {
+  const d = new Date(from);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString();
+}
+
 function getDb() {
   return createDb(process.env.DATABASE_URL);
 }
@@ -67,6 +78,7 @@ function mapCompany(row: typeof companies.$inferSelect): CompanyRecord {
     id: row.id,
     name: row.name,
     slug: row.slug,
+    description: row.description ?? null,
     defaultLocale: row.defaultLocale,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
@@ -180,6 +192,7 @@ async function loadStaffWithServices(
     locationId: row.locationId,
     userId: row.userId,
     displayName: row.displayName,
+    photoUrl: row.photoUrl ?? null,
     isActive: row.isActive,
     serviceIds: byStaff.get(row.id) ?? [],
   }));
@@ -297,6 +310,7 @@ async function loadPostgresBundleByCompanyId(
         locationId: row.locationId,
         categoryId: row.categoryId,
         name: row.name,
+        description: row.description ?? null,
         durationMinutes: row.durationMinutes,
         priceCents: row.priceCents,
         currency: row.currency,
@@ -463,6 +477,7 @@ export async function updateCompanyProfile(
     .set({
       name: input.name,
       slug: input.slug,
+      description: input.description ?? null,
       defaultLocale: input.defaultLocale,
       updatedAt: new Date(),
     })
@@ -761,6 +776,13 @@ export async function upsertService(
   const bundle = await getCompanyBundle();
   if (!bundle) throw new Error("Company not found");
 
+  const description =
+    input.description === undefined
+      ? undefined
+      : input.description?.trim()
+        ? input.description.trim()
+        : null;
+
   if (isMemoryMockMode()) {
     const store = getMemoryStore();
     if (input.id) {
@@ -770,6 +792,10 @@ export async function upsertService(
         ...store.services[idx],
         categoryId: input.categoryId ?? null,
         name: input.name,
+        description:
+          description === undefined
+            ? store.services[idx].description
+            : description,
         durationMinutes: input.durationMinutes,
         priceCents: input.priceCents ?? null,
         currency: input.currency,
@@ -783,6 +809,7 @@ export async function upsertService(
       locationId: store.location.id,
       categoryId: input.categoryId ?? null,
       name: input.name,
+      description: description ?? null,
       durationMinutes: input.durationMinutes,
       priceCents: input.priceCents ?? null,
       currency: input.currency,
@@ -799,6 +826,7 @@ export async function upsertService(
       .set({
         categoryId: input.categoryId ?? null,
         name: input.name,
+        ...(description !== undefined ? { description } : {}),
         durationMinutes: input.durationMinutes,
         priceCents: input.priceCents ?? null,
         currency: input.currency,
@@ -814,6 +842,7 @@ export async function upsertService(
       locationId: row.locationId,
       categoryId: row.categoryId,
       name: row.name,
+      description: row.description ?? null,
       durationMinutes: row.durationMinutes,
       priceCents: row.priceCents,
       currency: row.currency,
@@ -828,6 +857,7 @@ export async function upsertService(
       locationId: bundle.location.id,
       categoryId: input.categoryId ?? null,
       name: input.name,
+      description: description ?? null,
       durationMinutes: input.durationMinutes,
       priceCents: input.priceCents ?? null,
       currency: input.currency,
@@ -840,6 +870,7 @@ export async function upsertService(
     locationId: row.locationId,
     categoryId: row.categoryId,
     name: row.name,
+    description: row.description ?? null,
     durationMinutes: row.durationMinutes,
     priceCents: row.priceCents,
     currency: row.currency,
@@ -870,6 +901,13 @@ export async function upsertStaffMember(
   const bundle = await getCompanyBundle();
   if (!bundle) throw new Error("Company not found");
 
+  const photoUrl =
+    input.photoUrl === undefined
+      ? undefined
+      : input.photoUrl?.trim()
+        ? input.photoUrl.trim()
+        : null;
+
   if (isMemoryMockMode()) {
     const store = getMemoryStore();
     if (input.id) {
@@ -878,6 +916,8 @@ export async function upsertStaffMember(
       store.staff[idx] = {
         ...store.staff[idx],
         displayName: input.displayName,
+        photoUrl:
+          photoUrl === undefined ? store.staff[idx].photoUrl : photoUrl,
         isActive: input.isActive,
         serviceIds: [...input.serviceIds],
       };
@@ -889,6 +929,7 @@ export async function upsertStaffMember(
       locationId: store.location.id,
       userId: null,
       displayName: input.displayName,
+      photoUrl: photoUrl ?? null,
       isActive: input.isActive,
       serviceIds: [...input.serviceIds],
     };
@@ -904,6 +945,7 @@ export async function upsertStaffMember(
       .update(staff)
       .set({
         displayName: input.displayName,
+        ...(photoUrl !== undefined ? { photoUrl } : {}),
         isActive: input.isActive,
       })
       .where(and(eq(staff.id, staffId), eq(staff.companyId, bundle.company.id)));
@@ -914,6 +956,7 @@ export async function upsertStaffMember(
         companyId: bundle.company.id,
         locationId: bundle.location.id,
         displayName: input.displayName,
+        photoUrl: photoUrl ?? null,
         isActive: input.isActive,
       })
       .returning();
@@ -951,6 +994,7 @@ export async function upsertStaffMember(
     locationId: bundle.location.id,
     userId: fresh?.userId ?? null,
     displayName: input.displayName,
+    photoUrl: fresh?.photoUrl ?? photoUrl ?? null,
     isActive: input.isActive,
     serviceIds: [...input.serviceIds],
   };
@@ -1099,5 +1143,181 @@ export function describeDataMode() {
     note: isMemoryMockMode()
       ? "DATABASE_URL unset — using in-memory demo company (not for production)."
       : "Using Postgres via DATABASE_URL (Neon/local).",
+  };
+}
+
+/** Create a trial company and attach the user as company_owner. */
+export async function onboardOwnerCompany(
+  userId: string,
+  input: OnboardCompanyInput,
+): Promise<CompanyRecord> {
+  const companyId = newId();
+  const locationId = newId();
+  const subscriptionId = newId();
+  const consentId = newId();
+  const membershipId = newId();
+  const trialEndsAt = addDaysIso(TRIAL_DAYS);
+  const description = input.description?.trim() ? input.description.trim() : null;
+  const now = nowIso();
+
+  if (isMemoryMockMode()) {
+    const existing = listMemoryBundles().find((b) => b.company.slug === input.slug);
+    if (existing) throw new Error(`Slug already in use: ${input.slug}`);
+
+    const registry = getMemoryRegistry();
+    const alreadyOwner = registry.memberships.some(
+      (m) => m.userId === userId && m.companyId && m.role === "company_owner",
+    );
+    if (alreadyOwner) {
+      throw new Error("You already own a company");
+    }
+
+    upsertMemoryBundle({
+      company: {
+        id: companyId,
+        name: input.name,
+        slug: input.slug,
+        description,
+        defaultLocale: input.defaultLocale,
+        createdAt: now,
+        updatedAt: now,
+      },
+      location: {
+        id: locationId,
+        companyId,
+        name: "Main location",
+        address: null,
+        timezone: "Europe/Kyiv",
+        isActive: true,
+        createdAt: now,
+        updatedAt: now,
+      },
+      locations: [
+        {
+          id: locationId,
+          companyId,
+          name: "Main location",
+          address: null,
+          timezone: "Europe/Kyiv",
+          isActive: true,
+          createdAt: now,
+          updatedAt: now,
+        },
+      ],
+      categories: [],
+      services: [],
+      staff: [],
+      rules: [],
+      blockouts: [],
+      subscription: {
+        id: subscriptionId,
+        companyId,
+        plan: "trial",
+        status: "trial",
+        trialEndsAt,
+        currentPeriodEnd: trialEndsAt,
+        suspendReason: null,
+        accessDeniedReason: null,
+      },
+      consentTexts: [
+        {
+          id: consentId,
+          companyId,
+          version: "v1",
+          locale: input.defaultLocale,
+          body: "I agree to the processing of my contact details for this booking and related reminders (GDPR).",
+          publishedAt: now,
+        },
+      ],
+      bookings: [],
+      reviews: [],
+      emailOutbox: [],
+    });
+
+    registry.memberships.push({
+      id: membershipId,
+      userId,
+      companyId,
+      role: "company_owner",
+      createdAt: now,
+    });
+
+    return {
+      id: companyId,
+      name: input.name,
+      slug: input.slug,
+      description,
+      defaultLocale: input.defaultLocale,
+      createdAt: now,
+      updatedAt: now,
+    };
+  }
+
+  const db = getDb();
+  const [slugHit] = await db
+    .select({ id: companies.id })
+    .from(companies)
+    .where(eq(companies.slug, input.slug))
+    .limit(1);
+  if (slugHit) throw new Error(`Slug already in use: ${input.slug}`);
+
+  const existingMemberships = await db
+    .select()
+    .from(memberships)
+    .where(eq(memberships.userId, userId));
+  if (
+    existingMemberships.some(
+      (m) => m.companyId && m.role === "company_owner",
+    )
+  ) {
+    throw new Error("You already own a company");
+  }
+
+  await db.transaction(async (tx) => {
+    await tx.insert(companies).values({
+      id: companyId,
+      name: input.name,
+      slug: input.slug,
+      description,
+      defaultLocale: input.defaultLocale,
+    });
+    await tx.insert(locations).values({
+      id: locationId,
+      companyId,
+      name: "Main location",
+      timezone: "Europe/Kyiv",
+      isActive: true,
+    });
+    await tx.insert(subscriptions).values({
+      id: subscriptionId,
+      companyId,
+      plan: "trial",
+      status: "trial",
+      trialEndsAt: new Date(trialEndsAt),
+      currentPeriodEnd: new Date(trialEndsAt),
+    });
+    await tx.insert(consentTexts).values({
+      id: consentId,
+      companyId,
+      version: "v1",
+      locale: input.defaultLocale,
+      body: "I agree to the processing of my contact details for this booking and related reminders (GDPR).",
+    });
+    await tx.insert(memberships).values({
+      id: membershipId,
+      userId,
+      companyId,
+      role: "company_owner",
+    });
+  });
+
+  return {
+    id: companyId,
+    name: input.name,
+    slug: input.slug,
+    description,
+    defaultLocale: input.defaultLocale,
+    createdAt: now,
+    updatedAt: now,
   };
 }

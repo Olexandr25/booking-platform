@@ -41,6 +41,7 @@ export const services = pgTable(
       onDelete: "set null",
     }),
     name: text("name").notNull(),
+    description: text("description"),
     durationMinutes: integer("duration_minutes").notNull(),
     /** Display-only price; no online service payments in v1 */
     priceCents: integer("price_cents"),

@@ -20,7 +20,7 @@ export function AppNav({ current }: { current?: string }) {
 
   return (
     <nav
-      aria-label="Company"
+      aria-label={t("ariaCompany")}
       className="mb-4 flex gap-1.5 overflow-x-auto border-b border-border pb-3 [-webkit-overflow-scrolling:touch]"
     >
       {links.map((link) => {

@@ -5,7 +5,19 @@
     "continue": "Continuar",
     "back": "Atrás",
     "save": "Guardar",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "add": "Añadir",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "copyLink": "Copiar enlace",
+    "saving": "Guardando…",
+    "optional": "Opcional",
+    "required": "Obligatorio",
+    "min": "min",
+    "none": "Ninguno",
+    "language": "Idioma"
   },
   "surfaces": {
     "platform": {
@@ -14,28 +26,192 @@
     },
     "company": {
       "title": "Empresa",
-      "subtitle": "Servicios, personal y citas."
+      "subtitle": "Servicios, personal y reservas."
     },
     "client": {
       "title": "Reservar",
-      "subtitle": "Elige servicios y un horario."
+      "subtitle": "Elige servicios y hora."
     }
   },
   "auth": {
     "signIn": "Iniciar sesión",
-    "email": "Correo",
+    "register": "Registrarse",
+    "email": "Email",
     "password": "Contraseña",
-    "magicLink": "Enviarme un enlace de acceso",
+    "name": "Nombre",
+    "magicLink": "Enviar enlace de acceso",
     "setPassword": "Establecer contraseña",
-    "inviteHint": "Usa tu invitación para establecer la contraseña y continuar."
+    "inviteHint": "Usa tu invitación para establecer la contraseña y continuar.",
+    "companyName": "Nombre de la empresa",
+    "companySlug": "Slug público de reserva",
+    "companySlugHint": "Enlace: /book/{slug}",
+    "registerCompanyHint": "Crea tu cuenta de propietario y la empresa en un paso.",
+    "invalidEmail": "Email no válido"
   },
   "nav": {
-    "home": { "full": "Inicio", "short": "Inicio" },
-    "profile": { "full": "Perfil", "short": "Perfil" },
-    "location": { "full": "Ubicaciones", "short": "Ubic." },
-    "services": { "full": "Servicios", "short": "Serv." },
-    "staff": { "full": "Personal", "short": "Pers." },
-    "availability": { "full": "Horario", "short": "Horas" },
-    "reviews": { "full": "Reseñas", "short": "Res." }
+    "home": {
+      "full": "Inicio",
+      "short": "Inicio"
+    },
+    "profile": {
+      "full": "Perfil",
+      "short": "Perfil"
+    },
+    "location": {
+      "full": "Ubicaciones",
+      "short": "Ubic."
+    },
+    "services": {
+      "full": "Servicios",
+      "short": "Serv."
+    },
+    "staff": {
+      "full": "Especialistas",
+      "short": "Pers."
+    },
+    "availability": {
+      "full": "Horario",
+      "short": "Horario"
+    },
+    "reviews": {
+      "full": "Reseñas",
+      "short": "Res."
+    },
+    "ariaCompany": "Empresa"
+  },
+  "company": {
+    "home": {
+      "activeLocation": "Ubicación activa",
+      "manageLocations": "Gestionar ubicaciones",
+      "locationsCount": "{count} ubicaciones",
+      "subscription": "Suscripción",
+      "publicBookLink": "Enlace público de reserva",
+      "clientMyBookings": "Mis reservas (cliente)",
+      "reviews": "Reseñas",
+      "copyBookLink": "Copiar enlace de reserva",
+      "setupTitle": "Termina la configuración",
+      "setupSubtitle": "Completa estos pasos para que los clientes puedan reservar.",
+      "setupProfile": "Añade nombre y descripción de la empresa",
+      "setupServices": "Añade al menos un servicio",
+      "setupStaff": "Añade al menos un especialista",
+      "setupDone": "Configuración lista — comparte tu enlace de reserva.",
+      "goProfile": "Editar perfil",
+      "goServices": "Añadir servicios",
+      "goStaff": "Añadir especialistas"
+    },
+    "profile": {
+      "title": "Perfil",
+      "subtitle": "Nombre, descripción, slug e idioma predeterminado.",
+      "name": "Nombre de la empresa",
+      "description": "Descripción",
+      "descriptionHint": "Se muestra en la página pública de reserva.",
+      "slug": "Slug público",
+      "slugHint": "Enlace: /book/{slug}",
+      "locale": "Idioma predeterminado",
+      "save": "Guardar perfil",
+      "saved": "Perfil guardado.",
+      "notFound": "Empresa no encontrada."
+    },
+    "services": {
+      "title": "Servicios",
+      "subtitle": "Categorías y servicios para {location} (precios solo informativos).",
+      "categories": "Categorías",
+      "newCategory": "Nueva categoría",
+      "categoryPlaceholder": "p. ej. Cortes",
+      "addCategory": "Añadir categoría",
+      "categoryAdded": "Categoría añadida.",
+      "newService": "Nuevo servicio",
+      "name": "Nombre",
+      "category": "Categoría",
+      "description": "Descripción",
+      "duration": "Duración (minutos)",
+      "price": "Precio (solo informativo)",
+      "saveService": "Guardar servicio",
+      "saved": "Servicio guardado.",
+      "notFound": "Empresa no encontrada."
+    },
+    "staff": {
+      "title": "Especialistas",
+      "subtitle": "Personas que prestan servicios en {location}.",
+      "add": "Añadir especialista",
+      "displayName": "Nombre visible",
+      "photoUrl": "URL de la foto",
+      "photoHint": "Pega un enlace de imagen (opcional).",
+      "servicesHint": "Servicios que puede prestar este especialista",
+      "saved": "Especialista guardado.",
+      "servicesCount": "{count, plural, one {# servicio} other {# servicios}}",
+      "notFound": "Empresa no encontrada."
+    },
+    "onboarding": {
+      "title": "Crea tu empresa",
+      "subtitle": "Configura tu página de reservas. Podrás afinar los detalles después.",
+      "name": "Nombre de la empresa",
+      "description": "Descripción breve",
+      "slug": "Slug público",
+      "slugHint": "Los clientes abrirán /book/{slug}",
+      "locale": "Idioma predeterminado",
+      "submit": "Crear empresa",
+      "creating": "Creando…",
+      "signedOut": "Inicia sesión o regístrate primero para crear una empresa.",
+      "goSignIn": "Ir a iniciar sesión"
+    },
+    "dayBoard": {
+      "title": "Reservas de hoy",
+      "subtitle": "Confirma, completa o cancela · Propios / Todo el personal",
+      "date": "Fecha",
+      "scopeAria": "Alcance del personal",
+      "allStaff": "Todos",
+      "own": "Propios",
+      "ownStaff": "Especialista propio",
+      "loading": "Cargando reservas…",
+      "empty": "No hay reservas para este día.",
+      "guest": "Invitado",
+      "confirm": "Confirmar",
+      "complete": "Completar",
+      "noShow": "No presentado",
+      "cancel": "Cancelar",
+      "status": {
+        "pending": "pendiente",
+        "confirmed": "confirmada",
+        "completed": "completada",
+        "cancelled": "cancelada",
+        "no_show": "no presentado"
+      },
+      "aria": "Tablero del día"
+    }
+  },
+  "book": {
+    "notFoundTitle": "No encontrado",
+    "notFoundSubtitle": "Este enlace de reserva es desconocido o está inactivo.",
+    "notFoundHint": "Pide al negocio un enlace nuevo.",
+    "myBookings": "Mis reservas",
+    "stepProgress": "Reserva en {company} · paso {current}/{total}",
+    "durationSuffix": " · {minutes} min",
+    "copyCompanyLink": "Copiar enlace de la empresa",
+    "copyServiceLink": "Copiar enlace del servicio",
+    "copyStaffLink": "Copiar enlace del especialista",
+    "blocked": "Esta empresa no acepta nuevas reservas.",
+    "chooseServices": "Elige servicios",
+    "otherCategory": "Otros",
+    "staffOrAny": "Especialista o cualquiera",
+    "anyAvailable": "Cualquiera disponible",
+    "anyAvailableHint": "Asignaremos a alguien que pueda prestar tus servicios.",
+    "dateSlots": "Fecha y huecos",
+    "dateLabel": "Fecha ({timezone})",
+    "loadingSlots": "Cargando huecos…",
+    "noSlots": "No hay huecos libres este día.",
+    "withStaff": "con {name}",
+    "yourDetails": "Tus datos",
+    "name": "Nombre",
+    "phone": "Teléfono",
+    "email": "Email",
+    "consentLabel": "Acepto ({version})",
+    "consentUnavailable": "Texto de consentimiento no disponible.",
+    "confirming": "Confirmando…",
+    "confirmBooking": "Confirmar reserva",
+    "confirmedTitle": "Reserva hecha",
+    "confirmedHint": "Confirmación enviada por email (sin SMS).",
+    "bookAnother": "Reservar otra vez",
+    "ref": "Ref. {id}"
   }
 }
