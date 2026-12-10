@@ -1,24 +1,25 @@
-import { SurfaceShell } from "@booking/ui";
+import { getTranslations } from "next-intl/server";
 import { AppNav } from "@/components/company/AppNav";
+import { CompanyShell } from "@/components/company/CompanyShell";
 import { DataModeBanner } from "@/components/company/DataModeBanner";
 import { ServicesManager } from "@/components/company/ServicesManager";
 import { getCompanyBundle } from "@/lib/data/company-repo";
 
 export default async function CompanyServicesPage() {
+  const t = await getTranslations("company.services");
   const bundle = await getCompanyBundle();
   if (!bundle) {
     return (
-      <SurfaceShell variant="company" title="Services">
-        <p>Company not found.</p>
-      </SurfaceShell>
+      <CompanyShell title={t("title")}>
+        <p>{t("notFound")}</p>
+      </CompanyShell>
     );
   }
 
   return (
-    <SurfaceShell
-      variant="company"
-      title="Services"
-      subtitle={`Categories and services for ${bundle.location.name} (display prices only).`}
+    <CompanyShell
+      title={t("title")}
+      subtitle={t("subtitle", { location: bundle.location.name })}
     >
       <DataModeBanner />
       <AppNav current="/app/services" />
@@ -29,6 +30,6 @@ export default async function CompanyServicesPage() {
           initialServices={bundle.services}
         />
       </div>
-    </SurfaceShell>
+    </CompanyShell>
   );
 }

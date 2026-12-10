@@ -1,25 +1,23 @@
-import { SurfaceShell } from "@booking/ui";
+import { getTranslations } from "next-intl/server";
 import { AppNav } from "@/components/company/AppNav";
+import { CompanyShell } from "@/components/company/CompanyShell";
 import { DataModeBanner } from "@/components/company/DataModeBanner";
 import { LocationsManager } from "@/components/company/LocationsManager";
 import { getCompanyBundle } from "@/lib/data/company-repo";
 
 export default async function CompanyLocationPage() {
+  const t = await getTranslations("company.location");
   const bundle = await getCompanyBundle();
   if (!bundle) {
     return (
-      <SurfaceShell variant="company" title="Locations">
-        <p>Company not found.</p>
-      </SurfaceShell>
+      <CompanyShell title={t("title")}>
+        <p>{t("notFound")}</p>
+      </CompanyShell>
     );
   }
 
   return (
-    <SurfaceShell
-      variant="company"
-      title="Locations"
-      subtitle="Create branches and choose which one is active."
-    >
+    <CompanyShell title={t("title")} subtitle={t("subtitle")}>
       <DataModeBanner />
       <AppNav current="/app/location" />
       <div className="placeholder-panel">
@@ -28,6 +26,6 @@ export default async function CompanyLocationPage() {
           activeLocationId={bundle.location.id}
         />
       </div>
-    </SurfaceShell>
+    </CompanyShell>
   );
 }

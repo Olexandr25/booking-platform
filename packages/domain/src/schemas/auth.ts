@@ -10,6 +10,16 @@ export const registerInputSchema = z.object({
   email: z.string().email(),
   password: z.string().min(8).max(200),
   name: z.string().min(1).max(200).optional(),
+  /** When set, provisions a company and owner membership in one step. */
+  companyName: z.string().min(1).max(200).optional(),
+  companySlug: z
+    .string()
+    .min(2)
+    .max(64)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+    .optional(),
+  companyDescription: z.string().max(2000).optional().nullable(),
+  companyLocale: z.enum(["en", "uk", "de", "es", "fr", "nl"]).optional(),
 });
 export type RegisterInput = z.infer<typeof registerInputSchema>;
 

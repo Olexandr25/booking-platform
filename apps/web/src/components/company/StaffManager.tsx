@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { CopyLinkButton } from "@/components/share/CopyLinkButton";
 import { staffBookPath } from "@/lib/booking/deep-links";
@@ -9,6 +10,7 @@ import styles from "./forms.module.css";
 type Draft = {
   id?: string;
   displayName: string;
+  photoUrl: string;
   isActive: boolean;
   serviceIds: string[];
 };
@@ -22,6 +24,8 @@ export function StaffManager({
   initialStaff: StaffRecord[];
   services: ServiceRecord[];
 }) {
+  const t = useTranslations("company.staff");
+  const tCommon = useTranslations("common");
   const [staffList, setStaffList] = useState(initialStaff);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -30,6 +34,7 @@ export function StaffManager({
   function startCreate() {
     setDraft({
       displayName: "",
+      photoUrl: "",
       isActive: true,
       serviceIds: [],
     });
@@ -39,6 +44,7 @@ export function StaffManager({
     setDraft({
       id: member.id,
       displayName: member.displayName,
+      photoUrl: member.photoUrl ?? "",
       isActive: member.isActive,
       serviceIds: [...member.serviceIds],
     });
@@ -60,7 +66,10 @@ export function StaffManager({
     const res = await fetch("/api/company/staff", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(draft),
+      body: JSON.stringify({
+        ...draft,
+        photoUrl: draft.photoUrl.trim() || null,
+      }),
     });
     const json = await res.json();
     if (!res.ok) {
@@ -77,7 +86,7 @@ export function StaffManager({
       return [...prev, json.staff];
     });
     setDraft(null);
-    setStatus("Staff saved.");
+    setStatus(t("saved"));
   }
 
   async function removeStaff(id: string) {
@@ -95,20 +104,37 @@ export function StaffManager({
     <div className={styles.stack}>
       <div className={styles.actions}>
         <button type="button" className={styles.button} onClick={startCreate}>
-          Add staff
+          {t("add")}
         </button>
       </div>
 
       {draft ? (
         <div className={styles.listItem}>
           <div className={styles.field}>
-            <label>Display name</label>
+            <label>{t("displayName")}</label>
             <input
               value={draft.displayName}
               onChange={(e) =>
                 setDraft({ ...draft, displayName: e.target.value })
               }
             />
+          </div>
+          <div className={styles.field}>
+            <label>{t("photoUrl")}</label>
+            <input
+              value={draft.photoUrl}
+              onChange={(e) => setDraft({ ...draft, photoUrl: e.target.value })}
+              placeholder="https://"
+            />
+            <span className={styles.muted}>{t("photoHint")}</span>
+            {draft.photoUrl.trim() ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={draft.photoUrl.trim()}
+                alt=""
+                className="mt-1 h-16 w-16 rounded-full object-cover"
+              />
+            ) : null}
           </div>
           <label className={styles.muted}>
             <input
@@ -118,9 +144,9 @@ export function StaffManager({
                 setDraft({ ...draft, isActive: e.target.checked })
               }
             />{" "}
-            Active
+            {tCommon("active")}
           </label>
-          <p className={styles.muted}>Services this staff can deliver</p>
+          <p className={styles.muted}>{t("servicesHint")}</p>
           <div className={styles.chipRow}>
             {services.map((service) => {
               const active = draft.serviceIds.includes(service.id);
@@ -137,15 +163,20 @@ export function StaffManager({
             })}
           </div>
           <div className={styles.actions}>
-            <button type="button" className={styles.button} onClick={saveDraft}>
-              Save
+            <button
+              type="button"
+              className={styles.button}
+              disabled={!draft.displayName.trim()}
+              onClick={() => void saveDraft()}
+            >
+              {tCommon("save")}
             </button>
             <button
               type="button"
               className={styles.buttonSecondary}
               onClick={() => setDraft(null)}
             >
-              Cancel
+              {tCommon("cancel")}
             </button>
           </div>
         </div>
@@ -154,30 +185,48 @@ export function StaffManager({
       <ul className={styles.list}>
         {staffList.map((member) => (
           <li key={member.id} className={styles.listItem}>
-            <strong>{member.displayName}</strong>
-            <span className={styles.muted}>
-              {member.serviceIds.length} service
-              {member.serviceIds.length === 1 ? "" : "s"}
-              {member.isActive ? "" : " · inactive"}
-            </span>
+            <div className="flex items-center gap-3">
+              {member.photoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={member.photoUrl}
+                  alt=""
+                  className="h-12 w-12 shrink-0 rounded-full object-cover"
+                />
+              ) : (
+                <div
+                  aria-hidden
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-muted-foreground"
+                >
+                  {member.displayName.slice(0, 1).toUpperCase()}
+                </div>
+              )}
+              <div className="min-w-0 grid gap-0.5">
+                <strong className="truncate">{member.displayName}</strong>
+                <span className={styles.muted}>
+                  {t("servicesCount", { count: member.serviceIds.length })}
+                  {member.isActive ? "" : ` · ${tCommon("inactive")}`}
+                </span>
+              </div>
+            </div>
             <div className={styles.actions}>
               <CopyLinkButton
                 path={staffBookPath(companySlug, member.id)}
-                label="Copy link"
+                label={tCommon("copyLink")}
               />
               <button
                 type="button"
                 className={styles.buttonSecondary}
                 onClick={() => startEdit(member)}
               >
-                Edit
+                {tCommon("edit")}
               </button>
               <button
                 type="button"
                 className={styles.buttonDanger}
-                onClick={() => removeStaff(member.id)}
+                onClick={() => void removeStaff(member.id)}
               >
-                Delete
+                {tCommon("delete")}
               </button>
             </div>
           </li>

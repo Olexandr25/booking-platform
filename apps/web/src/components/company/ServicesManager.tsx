@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { useCompanyUiStore } from "@/lib/stores/company-ui-store";
 import { CopyLinkButton } from "@/components/share/CopyLinkButton";
@@ -18,6 +19,8 @@ export function ServicesManager({
   initialCategories,
   initialServices,
 }: Props) {
+  const t = useTranslations("company.services");
+  const tCommon = useTranslations("common");
   const [categories, setCategories] = useState(initialCategories);
   const [services, setServices] = useState(initialServices);
   const [categoryName, setCategoryName] = useState("");
@@ -50,7 +53,7 @@ export function ServicesManager({
     }
     setCategories((prev) => [...prev, json.category]);
     setCategoryName("");
-    setStatus("Category added.");
+    setStatus(t("categoryAdded"));
   }
 
   async function removeCategory(id: string) {
@@ -75,6 +78,7 @@ export function ServicesManager({
     setServiceDraft({
       categoryId: categories[0]?.id ?? null,
       name: "",
+      description: "",
       durationMinutes: 30,
       priceCents: "",
       currency: "EUR",
@@ -87,6 +91,7 @@ export function ServicesManager({
       id: service.id,
       categoryId: service.categoryId,
       name: service.name,
+      description: service.description ?? "",
       durationMinutes: service.durationMinutes,
       priceCents:
         service.priceCents == null ? "" : String(service.priceCents / 100),
@@ -109,6 +114,7 @@ export function ServicesManager({
         id: serviceDraft.id,
         categoryId: serviceDraft.categoryId,
         name: serviceDraft.name,
+        description: serviceDraft.description.trim() || null,
         durationMinutes: serviceDraft.durationMinutes,
         priceCents: Number.isFinite(price as number) ? price : null,
         currency: serviceDraft.currency,
@@ -130,7 +136,7 @@ export function ServicesManager({
       return [...prev, json.service];
     });
     setServiceDraft(null);
-    setStatus("Service saved.");
+    setStatus(t("saved"));
   }
 
   async function removeService(id: string) {
@@ -150,25 +156,25 @@ export function ServicesManager({
     <div className={styles.stack}>
       <section className={styles.stack}>
         <h2 style={{ margin: 0, fontFamily: "var(--bp-font-display)" }}>
-          Categories
+          {t("categories")}
         </h2>
         <div className={styles.field}>
-          <label htmlFor="new-category">New category</label>
+          <label htmlFor="new-category">{t("newCategory")}</label>
           <input
             id="new-category"
             value={categoryName}
             onChange={(e) => setCategoryName(e.target.value)}
-            placeholder="e.g. Cuts"
+            placeholder={t("categoryPlaceholder")}
           />
         </div>
         <div className={styles.actions}>
           <button
             type="button"
             className={styles.button}
-            onClick={addCategory}
+            onClick={() => void addCategory()}
             disabled={!categoryName.trim()}
           >
-            Add category
+            {t("addCategory")}
           </button>
         </div>
         <ul className={styles.list}>
@@ -179,9 +185,9 @@ export function ServicesManager({
                 <button
                   type="button"
                   className={styles.buttonDanger}
-                  onClick={() => removeCategory(category.id)}
+                  onClick={() => void removeCategory(category.id)}
                 >
-                  Delete
+                  {tCommon("delete")}
                 </button>
               </div>
             </li>
@@ -191,7 +197,7 @@ export function ServicesManager({
 
       <section className={styles.stack}>
         <h2 style={{ margin: 0, fontFamily: "var(--bp-font-display)" }}>
-          Services
+          {t("title")}
         </h2>
         <div className={styles.actions}>
           <button
@@ -199,21 +205,31 @@ export function ServicesManager({
             className={styles.button}
             onClick={startCreateService}
           >
-            New service
+            {t("newService")}
           </button>
         </div>
 
         {serviceDraft ? (
           <div className={styles.listItem}>
             <div className={styles.field}>
-              <label>Name</label>
+              <label>{t("name")}</label>
               <input
                 value={serviceDraft.name}
                 onChange={(e) => patchServiceDraft({ name: e.target.value })}
               />
             </div>
             <div className={styles.field}>
-              <label>Category</label>
+              <label>{t("description")}</label>
+              <textarea
+                rows={3}
+                value={serviceDraft.description}
+                onChange={(e) =>
+                  patchServiceDraft({ description: e.target.value })
+                }
+              />
+            </div>
+            <div className={styles.field}>
+              <label>{t("category")}</label>
               <select
                 value={serviceDraft.categoryId ?? ""}
                 onChange={(e) =>
@@ -222,7 +238,7 @@ export function ServicesManager({
                   })
                 }
               >
-                <option value="">None</option>
+                <option value="">{tCommon("none")}</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -231,7 +247,7 @@ export function ServicesManager({
               </select>
             </div>
             <div className={styles.field}>
-              <label>Duration (minutes)</label>
+              <label>{t("duration")}</label>
               <input
                 type="number"
                 min={5}
@@ -244,7 +260,7 @@ export function ServicesManager({
               />
             </div>
             <div className={styles.field}>
-              <label>Price (display only)</label>
+              <label>{t("price")}</label>
               <input
                 inputMode="decimal"
                 value={serviceDraft.priceCents}
@@ -262,22 +278,23 @@ export function ServicesManager({
                   patchServiceDraft({ isActive: e.target.checked })
                 }
               />{" "}
-              Active
+              {tCommon("active")}
             </label>
             <div className={styles.actions}>
               <button
                 type="button"
                 className={styles.button}
-                onClick={saveServiceDraft}
+                disabled={!serviceDraft.name.trim()}
+                onClick={() => void saveServiceDraft()}
               >
-                Save service
+                {t("saveService")}
               </button>
               <button
                 type="button"
                 className={styles.buttonSecondary}
                 onClick={() => setServiceDraft(null)}
               >
-                Cancel
+                {tCommon("cancel")}
               </button>
             </div>
           </div>
@@ -287,34 +304,37 @@ export function ServicesManager({
           {services.map((service) => (
             <li key={service.id} className={styles.listItem}>
               <strong>{service.name}</strong>
+              {service.description ? (
+                <span className={styles.muted}>{service.description}</span>
+              ) : null}
               <span className={styles.muted}>
-                {service.durationMinutes} min
+                {service.durationMinutes} {tCommon("min")}
                 {service.priceCents != null
                   ? ` · ${(service.priceCents / 100).toFixed(2)} ${service.currency}`
                   : ""}
                 {service.categoryId
-                  ? ` · ${categoryNameById.get(service.categoryId) ?? "Category"}`
+                  ? ` · ${categoryNameById.get(service.categoryId) ?? t("category")}`
                   : ""}
-                {service.isActive ? "" : " · inactive"}
+                {service.isActive ? "" : ` · ${tCommon("inactive")}`}
               </span>
               <div className={styles.actions}>
                 <CopyLinkButton
                   path={serviceBookPath(companySlug, service.id)}
-                  label="Copy link"
+                  label={tCommon("copyLink")}
                 />
                 <button
                   type="button"
                   className={styles.buttonSecondary}
                   onClick={() => startEditService(service)}
                 >
-                  Edit
+                  {tCommon("edit")}
                 </button>
                 <button
                   type="button"
                   className={styles.buttonDanger}
-                  onClick={() => removeService(service.id)}
+                  onClick={() => void removeService(service.id)}
                 >
-                  Delete
+                  {tCommon("delete")}
                 </button>
               </div>
             </li>

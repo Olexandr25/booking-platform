@@ -15,6 +15,7 @@ export const companies = pgTable(
     id: uuid("id").defaultRandom().primaryKey(),
     name: text("name").notNull(),
     slug: text("slug").notNull(),
+    description: text("description"),
     defaultLocale: localeEnum("default_locale").notNull().default("en"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()

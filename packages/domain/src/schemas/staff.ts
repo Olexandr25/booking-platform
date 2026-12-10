@@ -6,6 +6,7 @@ export const staffSchema = z.object({
   locationId: z.string().uuid(),
   userId: z.string().uuid().nullable(),
   displayName: z.string().min(1).max(200),
+  photoUrl: z.string().max(2000).nullable().optional(),
   isActive: z.boolean().default(true),
 });
 export type Staff = z.infer<typeof staffSchema>;

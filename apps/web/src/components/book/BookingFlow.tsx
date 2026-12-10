@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo } from "react";
 import { useBookingWizardStore } from "@/lib/stores/booking-wizard-store";
 import type {
@@ -16,6 +17,7 @@ import {
 import { CopyLinkButton } from "@/components/share/CopyLinkButton";
 import { BookingContactsForm } from "@/components/book/BookingContactsForm";
 import type { BookingContactsFormValues } from "@/lib/forms/booking-contacts";
+import { isDefaultConsentBody } from "@/lib/i18n/defaults";
 import { useBookSlots, useCreateBooking } from "@/lib/query/book";
 import styles from "../company/forms.module.css";
 
@@ -48,6 +50,9 @@ export function BookingFlow({
   initialServiceIds = [],
   initialStaffId = null,
 }: Props) {
+  const t = useTranslations("book");
+  const tCommon = useTranslations("common");
+  const locale = useLocale();
   const wizard = useBookingWizardStore();
 
   useEffect(() => {
@@ -70,8 +75,9 @@ export function BookingFlow({
 
   const categoryName = useMemo(() => {
     const map = new Map(categories.map((c) => [c.id, c.name]));
-    return (id: string | null) => (id ? (map.get(id) ?? "Other") : "Other");
-  }, [categories]);
+    return (id: string | null) =>
+      id ? (map.get(id) ?? t("otherCategory")) : t("otherCategory");
+  }, [categories, t]);
 
   const eligibleStaff = useMemo(() => {
     if (wizard.serviceIds.length === 0) return staff;
@@ -143,7 +149,7 @@ export function BookingFlow({
   }
 
   function formatSlotLabel(iso: string) {
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(locale, {
       timeZone: timezone,
       weekday: "short",
       month: "short",
@@ -157,28 +163,32 @@ export function BookingFlow({
     <div className={styles.stack}>
       {!acceptsNewBookings ? (
         <p className={styles.error} role="alert">
-          {bookingBlockedMessage ??
-            "This company is not accepting new bookings."}
+          {bookingBlockedMessage ?? t("blocked")}
         </p>
       ) : null}
 
       <p className={styles.muted}>
-        Booking at <strong>{companyName}</strong> · step {Math.max(stepIndex, 0) + 1}/
-        {STEPS.length}
-        {durationMinutes > 0 ? ` · ${durationMinutes} min` : ""}
+        {t("stepProgress", {
+          company: companyName,
+          current: Math.max(stepIndex, 0) + 1,
+          total: STEPS.length,
+        })}
+        {durationMinutes > 0
+          ? t("durationSuffix", { minutes: durationMinutes })
+          : ""}
       </p>
 
       <div className={styles.actions}>
         <CopyLinkButton
           path={companyBookPath(companySlug)}
-          label="Copy company link"
+          label={t("copyCompanyLink")}
         />
       </div>
 
       {wizard.step === "services" ? (
         <section className={styles.stack}>
           <h2 style={{ margin: 0, fontFamily: "var(--bp-font-display)" }}>
-            Choose services
+            {t("chooseServices")}
           </h2>
           <ul className={styles.list}>
             {services.map((service) => {
@@ -202,9 +212,12 @@ export function BookingFlow({
                     }}
                   >
                     <strong>{service.name}</strong>
+                    {service.description ? (
+                      <span className={styles.muted}>{service.description}</span>
+                    ) : null}
                     <span className={styles.muted}>
                       {categoryName(service.categoryId)} ·{" "}
-                      {service.durationMinutes} min
+                      {service.durationMinutes} {tCommon("min")}
                       {service.priceCents != null
                         ? ` · ${(service.priceCents / 100).toFixed(2)} ${service.currency}`
                         : ""}
@@ -213,7 +226,7 @@ export function BookingFlow({
                   <div className={styles.actions}>
                     <CopyLinkButton
                       path={serviceBookPath(companySlug, service.id)}
-                      label="Copy service link"
+                      label={t("copyServiceLink")}
                     />
                   </div>
                 </li>
@@ -227,7 +240,7 @@ export function BookingFlow({
               disabled={wizard.serviceIds.length === 0 || !acceptsNewBookings}
               onClick={() => wizard.setStep("staff")}
             >
-              Continue
+              {tCommon("continue")}
             </button>
           </div>
         </section>
@@ -236,7 +249,7 @@ export function BookingFlow({
       {wizard.step === "staff" ? (
         <section className={styles.stack}>
           <h2 style={{ margin: 0, fontFamily: "var(--bp-font-display)" }}>
-            Staff or any
+            {t("staffOrAny")}
           </h2>
           <button
             type="button"
@@ -256,10 +269,8 @@ export function BookingFlow({
                   : "var(--bp-color-paper-elevated)",
             }}
           >
-            <strong>Any available</strong>
-            <span className={styles.muted}>
-              We’ll assign someone who can do your services.
-            </span>
+            <strong>{t("anyAvailable")}</strong>
+            <span className={styles.muted}>{t("anyAvailableHint")}</span>
           </button>
           <ul className={styles.list}>
             {eligibleStaff.map((member) => {
@@ -283,12 +294,22 @@ export function BookingFlow({
                         : "var(--bp-color-paper-elevated)",
                     }}
                   >
-                    <strong>{member.displayName}</strong>
+                    <span className="flex items-center gap-3">
+                      {member.photoUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={member.photoUrl}
+                          alt=""
+                          className="h-10 w-10 rounded-full object-cover"
+                        />
+                      ) : null}
+                      <strong>{member.displayName}</strong>
+                    </span>
                   </button>
                   <div className={styles.actions}>
                     <CopyLinkButton
                       path={staffBookPath(companySlug, member.id)}
-                      label="Copy staff link"
+                      label={t("copyStaffLink")}
                     />
                   </div>
                 </li>
@@ -301,7 +322,7 @@ export function BookingFlow({
               className={styles.buttonSecondary}
               onClick={() => wizard.setStep("services")}
             >
-              Back
+              {tCommon("back")}
             </button>
             <button
               type="button"
@@ -312,7 +333,7 @@ export function BookingFlow({
               }
               onClick={() => wizard.setStep("slots")}
             >
-              Continue
+              {tCommon("continue")}
             </button>
           </div>
         </section>
@@ -321,10 +342,10 @@ export function BookingFlow({
       {wizard.step === "slots" ? (
         <section className={styles.stack}>
           <h2 style={{ margin: 0, fontFamily: "var(--bp-font-display)" }}>
-            Date & slots
+            {t("dateSlots")}
           </h2>
           <div className={styles.field}>
-            <label htmlFor="book-date">Date ({timezone})</label>
+            <label htmlFor="book-date">{t("dateLabel", { timezone })}</label>
             <input
               id="book-date"
               type="date"
@@ -333,9 +354,9 @@ export function BookingFlow({
             />
           </div>
           {loadingSlots ? (
-            <p className={styles.muted}>Loading slots…</p>
+            <p className={styles.muted}>{t("loadingSlots")}</p>
           ) : slots.length === 0 ? (
-            <p className={styles.muted}>No open slots for this day.</p>
+            <p className={styles.muted}>{t("noSlots")}</p>
           ) : (
             <ul className={styles.list}>
               {slots.map((slot) => {
@@ -362,7 +383,7 @@ export function BookingFlow({
                     >
                       <strong>{formatSlotLabel(slot.startsAt)}</strong>
                       <span className={styles.muted}>
-                        with {slot.staffDisplayName}
+                        {t("withStaff", { name: slot.staffDisplayName })}
                       </span>
                     </button>
                   </li>
@@ -376,7 +397,7 @@ export function BookingFlow({
               className={styles.buttonSecondary}
               onClick={() => wizard.setStep("staff")}
             >
-              Back
+              {tCommon("back")}
             </button>
             <button
               type="button"
@@ -384,7 +405,7 @@ export function BookingFlow({
               disabled={!wizard.selectedSlot}
               onClick={() => wizard.setStep("contacts")}
             >
-              Continue
+              {tCommon("continue")}
             </button>
           </div>
         </section>
@@ -393,7 +414,7 @@ export function BookingFlow({
       {wizard.step === "contacts" ? (
         <section className={styles.stack}>
           <h2 style={{ margin: 0, fontFamily: "var(--bp-font-display)" }}>
-            Your details
+            {t("yourDetails")}
           </h2>
           {wizard.selectedSlot ? (
             <p className={styles.muted}>
@@ -403,7 +424,11 @@ export function BookingFlow({
           ) : null}
           <BookingContactsForm
             consentVersion={consent?.version ?? wizard.consentVersion}
-            consentBody={consent?.body ?? "Consent text unavailable."}
+            consentBody={
+              !consent?.body || isDefaultConsentBody(consent.body)
+                ? t("defaultConsentBody")
+                : consent.body
+            }
             defaultValues={{
               name: wizard.contactName,
               phone: wizard.contactPhone,
@@ -420,19 +445,20 @@ export function BookingFlow({
       {wizard.step === "confirm" ? (
         <section className={styles.stack}>
           <h2 style={{ margin: 0, fontFamily: "var(--bp-font-display)" }}>
-            You’re booked
+            {t("confirmedTitle")}
           </h2>
-          <p className={styles.status}>
-            Confirmation queued by email (outbox stub — no SMS).
-          </p>
+          <p className={styles.status}>{t("confirmedHint")}</p>
           {wizard.selectedSlot ? (
             <div className={styles.listItem}>
               <strong>{formatSlotLabel(wizard.selectedSlot.startsAt)}</strong>
               <span className={styles.muted}>
-                {wizard.selectedSlot.staffDisplayName} · {durationMinutes} min
+                {wizard.selectedSlot.staffDisplayName} · {durationMinutes}{" "}
+                {tCommon("min")}
               </span>
               <span className={styles.muted}>
-                Ref {wizard.confirmedBookingId?.slice(0, 8)}
+                {t("ref", {
+                  id: wizard.confirmedBookingId?.slice(0, 8) ?? "",
+                })}
               </span>
             </div>
           ) : null}
@@ -442,7 +468,7 @@ export function BookingFlow({
               className={styles.button}
               onClick={() => wizard.reset(companySlug, consent?.version ?? "v1")}
             >
-              Book another
+              {t("bookAnother")}
             </button>
           </div>
         </section>

@@ -15,6 +15,7 @@ export const serviceSchema = z.object({
   locationId: z.string().uuid(),
   categoryId: z.string().uuid().nullable(),
   name: z.string().min(1).max(200),
+  description: z.string().max(2000).nullable().optional(),
   durationMinutes: z.number().int().positive(),
   /** Display-only; no online payment in v1 */
   priceCents: z.number().int().nonnegative().nullable(),

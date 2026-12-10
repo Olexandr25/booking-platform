@@ -77,6 +77,7 @@ async function main() {
       id: IDS.company,
       name: "Demo Salon",
       slug: "demo-salon",
+      description: "Demo booking company for product walkthroughs.",
       defaultLocale: "en",
     })
     .onConflictDoNothing();
@@ -144,6 +145,7 @@ async function main() {
         locationId: IDS.location,
         categoryId: IDS.categoryCut,
         name: "Haircut",
+        description: "Classic cut and finish.",
         durationMinutes: 45,
         priceCents: 2500,
       },
@@ -153,6 +155,7 @@ async function main() {
         locationId: IDS.location,
         categoryId: IDS.categoryCut,
         name: "Beard trim",
+        description: "Shape and tidy the beard.",
         durationMinutes: 20,
         priceCents: 1200,
       },
@@ -162,6 +165,7 @@ async function main() {
         locationId: IDS.location,
         categoryId: IDS.categoryColor,
         name: "Root touch-up",
+        description: "Refresh root color.",
         durationMinutes: 90,
         priceCents: 5500,
       },
@@ -176,12 +180,14 @@ async function main() {
         companyId: IDS.company,
         locationId: IDS.location,
         displayName: "Alex",
+        photoUrl: null,
       },
       {
         id: IDS.staffSam,
         companyId: IDS.company,
         locationId: IDS.location,
         displayName: "Sam",
+        photoUrl: null,
       },
     ])
     .onConflictDoNothing();

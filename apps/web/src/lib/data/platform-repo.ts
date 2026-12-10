@@ -14,7 +14,12 @@ import type {
   SetSubscriptionEndDateInput,
   SuspendCompanyInput,
 } from "@booking/domain";
+import { getMessages, type AppLocale } from "@booking/i18n";
 import { eq } from "drizzle-orm";
+import {
+  DEFAULT_CONSENT_BODY_EN,
+  mainLocationName,
+} from "@/lib/i18n/defaults";
 import {
   getMemoryBundleById,
   getMemoryRegistry,
@@ -62,15 +67,21 @@ function emptyCompanyBundle(input: {
   consentId: string;
   name: string;
   slug: string;
+  description?: string | null;
   defaultLocale: CompanyBundle["company"]["defaultLocale"];
   trialEndsAt: string;
 }): CompanyBundle {
   const now = nowIso();
+  const locationLabel = mainLocationName(input.defaultLocale);
+  const consentBody =
+    getMessages(input.defaultLocale as AppLocale).consent.defaultBody ??
+    DEFAULT_CONSENT_BODY_EN;
   return {
     company: {
       id: input.companyId,
       name: input.name,
       slug: input.slug,
+      description: input.description ?? null,
       defaultLocale: input.defaultLocale,
       createdAt: now,
       updatedAt: now,
@@ -78,7 +89,7 @@ function emptyCompanyBundle(input: {
     location: {
       id: input.locationId,
       companyId: input.companyId,
-      name: "Main location",
+      name: locationLabel,
       address: null,
       timezone: "Europe/Kyiv",
       isActive: true,
@@ -89,7 +100,7 @@ function emptyCompanyBundle(input: {
       {
         id: input.locationId,
         companyId: input.companyId,
-        name: "Main location",
+        name: locationLabel,
         address: null,
         timezone: "Europe/Kyiv",
         isActive: true,
@@ -118,7 +129,7 @@ function emptyCompanyBundle(input: {
         companyId: input.companyId,
         version: "v1",
         locale: input.defaultLocale,
-        body: "I agree to the processing of my contact details for this booking and related reminders (GDPR).",
+        body: consentBody,
         publishedAt: now,
       },
     ],
@@ -169,6 +180,7 @@ export async function listPlatformCompanies(): Promise<PlatformCompanyRow[]> {
         id: company.id,
         name: company.name,
         slug: company.slug,
+        description: company.description ?? null,
         defaultLocale: company.defaultLocale,
         createdAt: company.createdAt.toISOString(),
         updatedAt: company.updatedAt.toISOString(),
@@ -235,7 +247,7 @@ export async function createPlatformCompany(
     await tx.insert(locations).values({
       id: locationId,
       companyId,
-      name: "Main location",
+      name: mainLocationName(input.defaultLocale),
       timezone: "Europe/Kyiv",
       isActive: true,
     });
@@ -252,7 +264,9 @@ export async function createPlatformCompany(
       companyId,
       version: "v1",
       locale: input.defaultLocale,
-      body: "I agree to the processing of my contact details for this booking and related reminders (GDPR).",
+      body:
+        getMessages(input.defaultLocale as AppLocale).consent.defaultBody ??
+        DEFAULT_CONSENT_BODY_EN,
     });
   });
 

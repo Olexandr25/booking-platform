@@ -27,6 +27,7 @@ export const staff = pgTable(
       onDelete: "set null",
     }),
     displayName: text("display_name").notNull(),
+    photoUrl: text("photo_url"),
     isActive: boolean("is_active").notNull().default(true),
   },
   (t) => [

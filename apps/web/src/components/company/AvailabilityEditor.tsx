@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import type {
   AvailabilityBlockoutRecord,
@@ -8,15 +9,7 @@ import type {
 } from "@/lib/data/types";
 import styles from "./forms.module.css";
 
-const WEEKDAYS = [
-  { value: 1, label: "Mon" },
-  { value: 2, label: "Tue" },
-  { value: 3, label: "Wed" },
-  { value: 4, label: "Thu" },
-  { value: 5, label: "Fri" },
-  { value: 6, label: "Sat" },
-  { value: 0, label: "Sun" },
-] as const;
+const WEEKDAY_VALUES = [1, 2, 3, 4, 5, 6, 0] as const;
 
 type Props = {
   initialRules: AvailabilityRuleRecord[];
@@ -29,6 +22,8 @@ export function AvailabilityEditor({
   initialBlockouts,
   staff,
 }: Props) {
+  const t = useTranslations("company.availability");
+  const tCommon = useTranslations("common");
   const [rules, setRules] = useState(initialRules);
   const [blockouts, setBlockouts] = useState(initialBlockouts);
   const [staffId, setStaffId] = useState(staff[0]?.id ?? "");
@@ -42,8 +37,12 @@ export function AvailabilityEditor({
 
   const staffName = useMemo(() => {
     const map = new Map(staff.map((s) => [s.id, s.displayName]));
-    return (id: string) => map.get(id) ?? "Staff";
-  }, [staff]);
+    return (id: string) => map.get(id) ?? t("staffFallback");
+  }, [staff, t]);
+
+  function weekdayLabel(value: number): string {
+    return t(`weekdays.${value}` as "weekdays.0");
+  }
 
   function addRule() {
     if (!staffId) return;
@@ -105,10 +104,10 @@ export function AvailabilityEditor({
         }),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.message ?? "Save failed");
+      if (!res.ok) throw new Error(json.message ?? t("saveFailed"));
       setRules(json.rules);
       setBlockouts(json.blockouts);
-      setStatus("Availability saved.");
+      setStatus(t("saved"));
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -119,7 +118,7 @@ export function AvailabilityEditor({
   return (
     <div className={styles.stack}>
       <div className={styles.field}>
-        <label>Staff for new rows</label>
+        <label>{t("staffForRows")}</label>
         <select value={staffId} onChange={(e) => setStaffId(e.target.value)}>
           {staff.map((member) => (
             <option key={member.id} value={member.id}>
@@ -131,23 +130,23 @@ export function AvailabilityEditor({
 
       <section className={styles.stack}>
         <h2 style={{ margin: 0, fontFamily: "var(--bp-font-display)" }}>
-          Weekly hours
+          {t("weeklyHours")}
         </h2>
         <div className={styles.field}>
-          <label>Weekday</label>
+          <label>{t("weekday")}</label>
           <select
             value={weekday}
             onChange={(e) => setWeekday(Number(e.target.value))}
           >
-            {WEEKDAYS.map((day) => (
-              <option key={day.value} value={day.value}>
-                {day.label}
+            {WEEKDAY_VALUES.map((day) => (
+              <option key={day} value={day}>
+                {weekdayLabel(day)}
               </option>
             ))}
           </select>
         </div>
         <div className={styles.field}>
-          <label>Start</label>
+          <label>{t("start")}</label>
           <input
             type="time"
             value={startTime}
@@ -155,7 +154,7 @@ export function AvailabilityEditor({
           />
         </div>
         <div className={styles.field}>
-          <label>End</label>
+          <label>{t("end")}</label>
           <input
             type="time"
             value={endTime}
@@ -164,15 +163,14 @@ export function AvailabilityEditor({
         </div>
         <div className={styles.actions}>
           <button type="button" className={styles.buttonSecondary} onClick={addRule}>
-            Add weekly rule
+            {t("addRule")}
           </button>
         </div>
         <ul className={styles.list}>
           {rules.map((rule) => (
             <li key={rule.id} className={styles.listItem}>
               <strong>
-                {staffName(rule.staffId)} ·{" "}
-                {WEEKDAYS.find((d) => d.value === rule.weekday)?.label}
+                {staffName(rule.staffId)} · {weekdayLabel(rule.weekday)}
               </strong>
               <span className={styles.muted}>
                 {rule.startTime} – {rule.endTime}
@@ -185,7 +183,7 @@ export function AvailabilityEditor({
                     setRules((prev) => prev.filter((r) => r.id !== rule.id))
                   }
                 >
-                  Remove
+                  {tCommon("remove")}
                 </button>
               </div>
             </li>
@@ -195,10 +193,10 @@ export function AvailabilityEditor({
 
       <section className={styles.stack}>
         <h2 style={{ margin: 0, fontFamily: "var(--bp-font-display)" }}>
-          Blockouts
+          {t("blockouts")}
         </h2>
         <div className={styles.field}>
-          <label>Date</label>
+          <label>{t("date")}</label>
           <input
             type="date"
             value={blockDate}
@@ -212,7 +210,7 @@ export function AvailabilityEditor({
             onClick={addBlockout}
             disabled={!blockDate}
           >
-            Add full-day blockout
+            {t("addBlockout")}
           </button>
         </div>
         <ul className={styles.list}>
@@ -222,7 +220,7 @@ export function AvailabilityEditor({
                 {staffName(block.staffId)} · {block.date}
               </strong>
               <span className={styles.muted}>
-                {block.isClosed ? "Closed all day" : "Partial"}
+                {block.isClosed ? t("closedAllDay") : t("partial")}
               </span>
               <div className={styles.actions}>
                 <button
@@ -234,7 +232,7 @@ export function AvailabilityEditor({
                     )
                   }
                 >
-                  Remove
+                  {tCommon("remove")}
                 </button>
               </div>
             </li>
@@ -246,10 +244,10 @@ export function AvailabilityEditor({
         <button
           type="button"
           className={styles.button}
-          onClick={saveAll}
+          onClick={() => void saveAll()}
           disabled={saving}
         >
-          {saving ? "Saving…" : "Save availability"}
+          {saving ? tCommon("saving") : t("save")}
         </button>
       </div>
       {status ? <p className={styles.status}>{status}</p> : null}

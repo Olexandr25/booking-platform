@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Input, Label } from "@booking/ui";
+import { useTranslations } from "next-intl";
 import { Controller, useForm } from "react-hook-form";
 import {
   bookingContactsFormSchema,
@@ -31,6 +32,8 @@ export function BookingContactsForm({
   onBack,
   onSubmit,
 }: Props) {
+  const t = useTranslations("book");
+  const tCommon = useTranslations("common");
   const form = useForm<BookingContactsFormValues>({
     resolver: zodResolver(bookingContactsFormSchema),
     defaultValues: {
@@ -48,9 +51,10 @@ export function BookingContactsForm({
       noValidate
     >
       <div className={styles.field}>
-        <Label htmlFor="contact-name">Name</Label>
+        <Label htmlFor="contact-name">{t("name")}</Label>
         <Input
           id="contact-name"
+          className="h-10"
           aria-invalid={!!form.formState.errors.name}
           {...form.register("name")}
         />
@@ -61,10 +65,11 @@ export function BookingContactsForm({
         ) : null}
       </div>
       <div className={styles.field}>
-        <Label htmlFor="contact-phone">Phone</Label>
+        <Label htmlFor="contact-phone">{t("phone")}</Label>
         <Input
           id="contact-phone"
           type="tel"
+          className="h-10"
           aria-invalid={!!form.formState.errors.phone}
           {...form.register("phone")}
         />
@@ -75,10 +80,11 @@ export function BookingContactsForm({
         ) : null}
       </div>
       <div className={styles.field}>
-        <Label htmlFor="contact-email">Email</Label>
+        <Label htmlFor="contact-email">{t("email")}</Label>
         <Input
           id="contact-email"
           type="email"
+          className="h-10"
           aria-invalid={!!form.formState.errors.email}
           {...form.register("email")}
         />
@@ -106,7 +112,7 @@ export function BookingContactsForm({
                 onBlur={field.onBlur}
                 ref={field.ref}
               />{" "}
-              I agree ({consentVersion})
+              {t("consentLabel", { version: consentVersion })}
             </span>
             <span>{consentBody}</span>
           </label>
@@ -118,11 +124,16 @@ export function BookingContactsForm({
         </p>
       ) : null}
       <div className={styles.actions}>
-        <Button type="button" variant="secondary" onClick={onBack}>
-          Back
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={onBack}
+          className="min-h-10"
+        >
+          {tCommon("back")}
         </Button>
-        <Button type="submit" disabled={submitting}>
-          {submitting ? "Confirming…" : "Confirm booking"}
+        <Button type="submit" disabled={submitting} className="min-h-10">
+          {submitting ? t("confirming") : t("confirmBooking")}
         </Button>
       </div>
     </form>

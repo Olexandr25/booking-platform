@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect } from "react";
 import {
   useCompanyUiStore,
@@ -11,36 +12,18 @@ import {
 } from "@/lib/query/company";
 import styles from "./forms.module.css";
 
-function formatTime(iso: string, timeZone: string): string {
-  return new Intl.DateTimeFormat(undefined, {
+function formatTime(iso: string, timeZone: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
     timeZone,
     hour: "2-digit",
     minute: "2-digit",
   }).format(new Date(iso));
 }
 
-function statusActions(status: string): Array<{
-  label: string;
-  next: "confirmed" | "completed" | "cancelled" | "no_show";
-  danger?: boolean;
-}> {
-  if (status === "pending") {
-    return [
-      { label: "Confirm", next: "confirmed" },
-      { label: "Cancel", next: "cancelled", danger: true },
-    ];
-  }
-  if (status === "confirmed") {
-    return [
-      { label: "Complete", next: "completed" },
-      { label: "No-show", next: "no_show" },
-      { label: "Cancel", next: "cancelled", danger: true },
-    ];
-  }
-  return [];
-}
-
 export function DayBoard() {
+  const t = useTranslations("company.dayBoard");
+  const tCommon = useTranslations("common");
+  const locale = useLocale();
   const dateYmd = useCompanyUiStore((s) => s.dayBoardDateYmd);
   const scope = useCompanyUiStore((s) => s.dayBoardScope);
   const ownStaffId = useCompanyUiStore((s) => s.dayBoardOwnStaffId);
@@ -81,18 +64,53 @@ export function DayBoard() {
     }
   }
 
+  function statusActions(status: string): Array<{
+    label: string;
+    next: "confirmed" | "completed" | "cancelled" | "no_show";
+    danger?: boolean;
+  }> {
+    if (status === "pending") {
+      return [
+        { label: t("confirm"), next: "confirmed" },
+        { label: t("cancel"), next: "cancelled", danger: true },
+      ];
+    }
+    if (status === "confirmed") {
+      return [
+        { label: t("complete"), next: "completed" },
+        { label: t("noShow"), next: "no_show" },
+        { label: t("cancel"), next: "cancelled", danger: true },
+      ];
+    }
+    return [];
+  }
+
+  function statusLabel(status: string): string {
+    const key = `status.${status}` as
+      | "status.pending"
+      | "status.confirmed"
+      | "status.completed"
+      | "status.cancelled"
+      | "status.no_show";
+    try {
+      return t(key);
+    } catch {
+      return status;
+    }
+  }
+
   return (
-    <section className={styles.stack} aria-label="Day board">
+    <section className={styles.stack} aria-label={t("aria")}>
       <header className={styles.stack} style={{ gap: "0.5rem" }}>
-        <h2 style={{ margin: 0, fontSize: "1.15rem" }}>Today’s bookings</h2>
+        <h2 style={{ margin: 0, fontSize: "1.15rem" }}>{t("title")}</h2>
         <p className={styles.muted} style={{ margin: 0 }}>
-          Confirm, complete, or cancel · Own / All staff toggle
+          {t("subtitle")}
         </p>
       </header>
 
       <div className={styles.actions} style={{ marginTop: 0 }}>
         <label className={styles.field} style={{ flex: "1 1 10rem" }}>
-          <span>Date</span>
+          <span>{t("date")}</span>
           <input
             type="date"
             value={dateYmd}
@@ -101,7 +119,7 @@ export function DayBoard() {
         </label>
         <div
           role="group"
-          aria-label="Staff scope"
+          aria-label={t("scopeAria")}
           className={styles.chipRow}
           style={{ alignItems: "flex-end", paddingBottom: "0.15rem" }}
         >
@@ -114,7 +132,7 @@ export function DayBoard() {
               }
               onClick={() => onScopeChange(value)}
             >
-              {value === "all" ? "All staff" : "Own"}
+              {value === "all" ? t("allStaff") : t("own")}
             </button>
           ))}
         </div>
@@ -122,12 +140,12 @@ export function DayBoard() {
 
       {scope === "own" ? (
         <label className={styles.field}>
-          <span>Staff (own view)</span>
+          <span>{t("ownStaff")}</span>
           <select
             value={ownStaffId ?? ""}
             onChange={(e) => setOwnStaffId(e.target.value || null)}
           >
-            <option value="">Select staff…</option>
+            <option value="">{tCommon("none")}</option>
             {staff.map((member) => (
               <option key={member.id} value={member.id}>
                 {member.displayName}
@@ -138,10 +156,10 @@ export function DayBoard() {
       ) : null}
 
       {error ? <p className={styles.error}>{error}</p> : null}
-      {loading ? <p className={styles.muted}>Loading…</p> : null}
+      {loading ? <p className={styles.muted}>{t("loading")}</p> : null}
 
       {!loading && bookings.length === 0 && !error ? (
-        <p className={styles.muted}>No bookings for this day.</p>
+        <p className={styles.muted}>{t("empty")}</p>
       ) : null}
 
       <ul className={styles.list}>
@@ -158,13 +176,13 @@ export function DayBoard() {
                 }}
               >
                 <strong>
-                  {formatTime(booking.startsAt, timezone)}–
-                  {formatTime(booking.endsAt, timezone)}
+                  {formatTime(booking.startsAt, timezone, locale)}–
+                  {formatTime(booking.endsAt, timezone, locale)}
                 </strong>
-                <span className={styles.muted}>{booking.status}</span>
+                <span className={styles.muted}>{statusLabel(booking.status)}</span>
               </div>
               <div>
-                {booking.contactName || "Guest"} · {booking.contactPhone}
+                {booking.contactName || t("guest")} · {booking.contactPhone}
               </div>
               <div className={styles.muted}>
                 {booking.staffDisplayName} · {booking.serviceNames.join(", ")}
