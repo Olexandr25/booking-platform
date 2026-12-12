@@ -8,9 +8,31 @@ export const createCompanyInputSchema = z.object({
     .min(2)
     .max(64)
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  description: z.string().max(2000).optional().nullable(),
   defaultLocale: localeSchema.default("en"),
 });
 export type CreateCompanyInput = z.infer<typeof createCompanyInputSchema>;
+
+export const updatePlatformCompanyInputSchema = z.object({
+  companyId: z.string().uuid(),
+  name: z.string().min(1).max(200),
+  slug: z
+    .string()
+    .min(2)
+    .max(64)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  description: z.string().max(2000).optional().nullable(),
+  defaultLocale: localeSchema,
+});
+export type UpdatePlatformCompanyInput = z.infer<
+  typeof updatePlatformCompanyInputSchema
+>;
+
+export const setCompanyActiveInputSchema = z.object({
+  companyId: z.string().uuid(),
+  isActive: z.boolean(),
+});
+export type SetCompanyActiveInput = z.infer<typeof setCompanyActiveInputSchema>;
 
 export const setSubscriptionEndDateInputSchema = z.object({
   companyId: z.string().uuid(),

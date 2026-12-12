@@ -11,8 +11,10 @@ import type {
   CreateCompanyInput,
   CreateInvitationInput,
   ReactivateCompanyInput,
+  SetCompanyActiveInput,
   SetSubscriptionEndDateInput,
   SuspendCompanyInput,
+  UpdatePlatformCompanyInput,
 } from "@booking/domain";
 import { getMessages, type AppLocale } from "@booking/i18n";
 import { eq } from "drizzle-orm";
@@ -50,7 +52,7 @@ function addDaysIso(days: number, from = new Date()): string {
 }
 
 function toPlatformRow(bundle: CompanyBundle): PlatformCompanyRow {
-  const gate = assertCanCreateBooking(bundle.subscription);
+  const gate = assertCanCreateBooking(bundle.subscription, bundle.company);
   return {
     company: bundle.company,
     location: bundle.location,
@@ -83,6 +85,7 @@ function emptyCompanyBundle(input: {
       slug: input.slug,
       description: input.description ?? null,
       defaultLocale: input.defaultLocale,
+      isActive: true,
       createdAt: now,
       updatedAt: now,
     },
@@ -174,17 +177,19 @@ export async function listPlatformCompanies(): Promise<PlatformCompanyRow[]> {
       suspendReason: subscription.suspendReason,
       accessDeniedReason: subscription.accessDeniedReason,
     };
-    const gate = assertCanCreateBooking(sub);
+    const companyRecord = {
+      id: company.id,
+      name: company.name,
+      slug: company.slug,
+      description: company.description ?? null,
+      defaultLocale: company.defaultLocale,
+      isActive: company.isActive,
+      createdAt: company.createdAt.toISOString(),
+      updatedAt: company.updatedAt.toISOString(),
+    };
+    const gate = assertCanCreateBooking(sub, companyRecord);
     rows.push({
-      company: {
-        id: company.id,
-        name: company.name,
-        slug: company.slug,
-        description: company.description ?? null,
-        defaultLocale: company.defaultLocale,
-        createdAt: company.createdAt.toISOString(),
-        updatedAt: company.updatedAt.toISOString(),
-      },
+      company: companyRecord,
       location: location
         ? {
             id: location.id,
@@ -215,6 +220,10 @@ export async function createPlatformCompany(
   const consentId = newId();
   const trialEndsAt = addDaysIso(TRIAL_DAYS);
 
+  const description = input.description?.trim()
+    ? input.description.trim()
+    : null;
+
   if (isMemoryMockMode()) {
     const existing = listMemoryBundles().find(
       (b) => b.company.slug === input.slug,
@@ -229,6 +238,7 @@ export async function createPlatformCompany(
       consentId,
       name: input.name,
       slug: input.slug,
+      description,
       defaultLocale: input.defaultLocale,
       trialEndsAt,
     });
@@ -242,7 +252,9 @@ export async function createPlatformCompany(
       id: companyId,
       name: input.name,
       slug: input.slug,
+      description,
       defaultLocale: input.defaultLocale,
+      isActive: true,
     });
     await tx.insert(locations).values({
       id: locationId,
@@ -274,6 +286,109 @@ export async function createPlatformCompany(
   const created = rows.find((r) => r.company.id === companyId);
   if (!created) throw new Error("Failed to load created company");
   return created;
+}
+
+export async function updatePlatformCompany(
+  input: UpdatePlatformCompanyInput,
+): Promise<PlatformCompanyRow> {
+  const description =
+    input.description === undefined
+      ? undefined
+      : input.description?.trim()
+        ? input.description.trim()
+        : null;
+
+  if (isMemoryMockMode()) {
+    const bundle = getMemoryBundleById(input.companyId);
+    if (!bundle) throw new Error("Company not found");
+    const slugTaken = listMemoryBundles().some(
+      (row) =>
+        row.company.slug === input.slug &&
+        row.company.id !== input.companyId,
+    );
+    if (slugTaken) throw new Error(`Slug already in use: ${input.slug}`);
+    bundle.company = {
+      ...bundle.company,
+      name: input.name,
+      slug: input.slug,
+      description:
+        description === undefined ? bundle.company.description : description,
+      defaultLocale: input.defaultLocale,
+      updatedAt: nowIso(),
+    };
+    upsertMemoryBundle(bundle);
+    return toPlatformRow(bundle);
+  }
+
+  const db = createDb();
+  const [existing] = await db
+    .select()
+    .from(companies)
+    .where(eq(companies.id, input.companyId))
+    .limit(1);
+  if (!existing) throw new Error("Company not found");
+
+  const [slugHit] = await db
+    .select({ id: companies.id })
+    .from(companies)
+    .where(eq(companies.slug, input.slug))
+    .limit(1);
+  if (slugHit && slugHit.id !== input.companyId) {
+    throw new Error(`Slug already in use: ${input.slug}`);
+  }
+
+  await db
+    .update(companies)
+    .set({
+      name: input.name,
+      slug: input.slug,
+      ...(description !== undefined ? { description } : {}),
+      defaultLocale: input.defaultLocale,
+      updatedAt: new Date(),
+    })
+    .where(eq(companies.id, input.companyId));
+
+  const rows = await listPlatformCompanies();
+  const row = rows.find((r) => r.company.id === input.companyId);
+  if (!row) throw new Error("Company not found after update");
+  return row;
+}
+
+export async function setCompanyActive(
+  input: SetCompanyActiveInput,
+): Promise<PlatformCompanyRow> {
+  if (isMemoryMockMode()) {
+    const bundle = getMemoryBundleById(input.companyId);
+    if (!bundle) throw new Error("Company not found");
+    bundle.company = {
+      ...bundle.company,
+      isActive: input.isActive,
+      updatedAt: nowIso(),
+    };
+    upsertMemoryBundle(bundle);
+    return toPlatformRow(bundle);
+  }
+
+  const db = createDb();
+  const [existing] = await db
+    .select({ id: companies.id })
+    .from(companies)
+    .where(eq(companies.id, input.companyId))
+    .limit(1);
+  if (!existing) throw new Error("Company not found");
+
+  await db
+    .update(companies)
+    .set({
+      isActive: input.isActive,
+      updatedAt: new Date(),
+    })
+    .where(eq(companies.id, input.companyId));
+
+  const rows = await listPlatformCompanies();
+  const row = rows.find((r) => r.company.id === input.companyId);
+  if (!row) throw new Error("Company not found after update");
+  return row;
 }
 
 async function mutateSubscription(
@@ -419,6 +534,16 @@ export function platformAccessCopy(row: PlatformCompanyRow): {
   companyFacingMessage: string;
   opsNote: string;
 } {
+  if (!row.company.isActive) {
+    return {
+      statusLabel: "Inactive",
+      companyFacingMessage:
+        "This company is deactivated. New online bookings are blocked; existing appointments stay.",
+      opsNote:
+        "Soft deactivate — reactivate the company to allow new bookings again.",
+    };
+  }
+
   const { subscription } = row;
   if (subscription.status === "trial") {
     return {

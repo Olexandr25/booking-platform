@@ -85,6 +85,7 @@ function mapCompany(row: typeof companies.$inferSelect): CompanyRecord {
     slug: row.slug,
     description: row.description ?? null,
     defaultLocale: row.defaultLocale,
+    isActive: row.isActive,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -1188,6 +1189,7 @@ export async function onboardOwnerCompany(
         slug: input.slug,
         description,
         defaultLocale: input.defaultLocale,
+        isActive: true,
         createdAt: now,
         updatedAt: now,
       },
@@ -1257,6 +1259,7 @@ export async function onboardOwnerCompany(
       slug: input.slug,
       description,
       defaultLocale: input.defaultLocale,
+      isActive: true,
       createdAt: now,
       updatedAt: now,
     };
@@ -1289,6 +1292,7 @@ export async function onboardOwnerCompany(
       slug: input.slug,
       description,
       defaultLocale: input.defaultLocale,
+      isActive: true,
     });
     await tx.insert(locations).values({
       id: locationId,
@@ -1326,6 +1330,7 @@ export async function onboardOwnerCompany(
     slug: input.slug,
     description,
     defaultLocale: input.defaultLocale,
+    isActive: true,
     createdAt: now,
     updatedAt: now,
   };

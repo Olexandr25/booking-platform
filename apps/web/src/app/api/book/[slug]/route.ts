@@ -13,7 +13,7 @@ export async function GET(
     return jsonError("company_not_found", "Booking link not found", 404);
   }
 
-  const gate = assertCanCreateBooking(bundle.subscription);
+  const gate = assertCanCreateBooking(bundle.subscription, bundle.company);
 
   const consent =
     [...bundle.consentTexts].sort((a, b) =>
@@ -26,6 +26,7 @@ export async function GET(
       name: bundle.company.name,
       slug: bundle.company.slug,
       defaultLocale: bundle.company.defaultLocale,
+      isActive: bundle.company.isActive,
     },
     location: {
       id: bundle.location.id,

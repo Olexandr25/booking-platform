@@ -6,6 +6,8 @@ export type CompanyRecord = {
   slug: string;
   description: string | null;
   defaultLocale: Locale;
+  /** Soft deactivate — inactive companies cannot take new bookings. */
+  isActive: boolean;
   createdAt: string;
   updatedAt: string;
 };

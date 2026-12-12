@@ -71,7 +71,7 @@ export async function listSlotsForCompany(input: {
     };
   }
 
-  const gate = assertCanCreateBooking(bundle.subscription);
+  const gate = assertCanCreateBooking(bundle.subscription, bundle.company);
   if (!gate.allowed) {
     return {
       ok: false,
@@ -134,7 +134,7 @@ export async function createBooking(
     };
   }
 
-  const gate = assertCanCreateBooking(bundle.subscription);
+  const gate = assertCanCreateBooking(bundle.subscription, bundle.company);
   if (!gate.allowed) {
     return {
       ok: false,

@@ -1,7 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import type { SubscriptionStatus } from "@booking/domain";
+import { useEffect, useMemo, useState } from "react";
+import type { Locale, SubscriptionStatus } from "@booking/domain";
+import { localeLabels, locales } from "@booking/i18n";
+import { useTranslations } from "next-intl";
 import {
   usePlatformUiStore,
   type PlatformStatusFilter,
@@ -19,7 +21,9 @@ type PlatformCompany = {
     id: string;
     name: string;
     slug: string;
+    description: string | null;
     defaultLocale: string;
+    isActive: boolean;
   };
   location: { name: string; timezone: string } | null;
   subscription: {
@@ -51,7 +55,11 @@ const STATUS_OPTIONS: PlatformStatusFilter[] = [
   "access_denied",
 ];
 
-function badgeClass(status: SubscriptionStatus) {
+const TRIAL_DAYS = 18;
+
+function badgeClass(row: PlatformCompany) {
+  if (!row.company.isActive) return `${styles.badge} ${styles.badgeInactive}`;
+  const status = row.subscription.status;
   if (status === "trial") return `${styles.badge} ${styles.badgeTrial}`;
   if (status === "active") return `${styles.badge} ${styles.badgeActive}`;
   if (status === "suspended") return `${styles.badge} ${styles.badgeSuspended}`;
@@ -69,6 +77,8 @@ export function PlatformConsole({
   initialCompanies: PlatformCompany[];
   initialInvitations: Invitation[];
 }) {
+  const t = useTranslations("platform.console");
+  const tCommon = useTranslations("common");
   const [companies, setCompanies] = useState(initialCompanies);
   const [invitations, setInvitations] = useState(initialInvitations);
   const [error, setError] = useState<string | null>(null);
@@ -77,6 +87,12 @@ export function PlatformConsole({
 
   const [newName, setNewName] = useState("");
   const [newSlug, setNewSlug] = useState("");
+  const [newDescription, setNewDescription] = useState("");
+  const [newLocale, setNewLocale] = useState<Locale>("en");
+  const [editName, setEditName] = useState("");
+  const [editSlug, setEditSlug] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+  const [editLocale, setEditLocale] = useState<Locale>("en");
   const [endDate, setEndDate] = useState("");
   const [reason, setReason] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
@@ -104,14 +120,25 @@ export function PlatformConsole({
   }, [companies, query, statusFilter]);
 
   const selected =
-    companies.find((c) => c.company.id === selectedCompanyId) ?? filtered[0] ?? null;
+    companies.find((c) => c.company.id === selectedCompanyId) ??
+    filtered[0] ??
+    null;
+
+  useEffect(() => {
+    if (!selected) return;
+    setEditName(selected.company.name);
+    setEditSlug(selected.company.slug);
+    setEditDescription(selected.company.description ?? "");
+    setEditLocale((selected.company.defaultLocale as Locale) || "en");
+  }, [selected?.company.id]);
 
   function upsertCompany(next: PlatformCompany) {
     setCompanies((prev) => {
       const idx = prev.findIndex((c) => c.company.id === next.company.id);
-      if (idx < 0) return [...prev, next].sort((a, b) =>
-        a.company.name.localeCompare(b.company.name),
-      );
+      if (idx < 0)
+        return [...prev, next].sort((a, b) =>
+          a.company.name.localeCompare(b.company.name),
+        );
       const copy = [...prev];
       copy[idx] = next;
       return copy;
@@ -130,7 +157,8 @@ export function PlatformConsole({
         body: JSON.stringify({
           name: newName,
           slug: newSlug,
-          defaultLocale: "en",
+          description: newDescription.trim() ? newDescription.trim() : null,
+          defaultLocale: newLocale,
         }),
       });
       const json = await res.json();
@@ -138,7 +166,11 @@ export function PlatformConsole({
       upsertCompany(json.company);
       setNewName("");
       setNewSlug("");
-      setStatus(`Created ${json.company.company.name} with 18-day trial.`);
+      setNewDescription("");
+      setNewLocale("en");
+      setStatus(
+        t("created", { name: json.company.company.name, days: TRIAL_DAYS }),
+      );
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -146,7 +178,70 @@ export function PlatformConsole({
     }
   }
 
-  async function patchSubscription(action: string, body: Record<string, unknown>) {
+  async function saveCompanyEdit() {
+    if (!selected) return;
+    setBusy(true);
+    setError(null);
+    setStatus(null);
+    try {
+      const res = await fetch(
+        `/api/platform/companies/${selected.company.id}`,
+        {
+          method: "PATCH",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            action: "update",
+            name: editName,
+            slug: editSlug,
+            description: editDescription.trim() ? editDescription.trim() : null,
+            defaultLocale: editLocale,
+          }),
+        },
+      );
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.message ?? "Update failed");
+      upsertCompany(json.company);
+      setStatus(t("saved", { name: json.company.company.name }));
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function setCompanyActive(isActive: boolean) {
+    if (!selected) return;
+    setBusy(true);
+    setError(null);
+    setStatus(null);
+    try {
+      const res = await fetch(
+        `/api/platform/companies/${selected.company.id}`,
+        {
+          method: "PATCH",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ action: "set_active", isActive }),
+        },
+      );
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.message ?? "Update failed");
+      upsertCompany(json.company);
+      setStatus(
+        isActive
+          ? t("reactivated", { name: json.company.company.name })
+          : t("deactivated", { name: json.company.company.name }),
+      );
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function patchSubscription(
+    action: string,
+    body: Record<string, unknown>,
+  ) {
     if (!selected) return;
     setBusy(true);
     setError(null);
@@ -163,7 +258,12 @@ export function PlatformConsole({
       const json = await res.json();
       if (!res.ok) throw new Error(json.message ?? "Update failed");
       upsertCompany(json.company);
-      setStatus(`Updated ${json.company.company.name} → ${json.company.copy.statusLabel}.`);
+      setStatus(
+        t("updatedStatus", {
+          name: json.company.company.name,
+          status: json.company.copy.statusLabel,
+        }),
+      );
       setReason("");
     } catch (err) {
       setError((err as Error).message);
@@ -173,8 +273,12 @@ export function PlatformConsole({
   }
 
   async function sendInvite() {
-    if (!selected && inviteRole !== "platform_admin" && inviteRole !== "platform_owner") {
-      setError("Select a company for company-scoped invites.");
+    if (
+      !selected &&
+      inviteRole !== "platform_admin" &&
+      inviteRole !== "platform_owner"
+    ) {
+      setError(t("inviteNeedCompany"));
       return;
     }
     setBusy(true);
@@ -198,8 +302,8 @@ export function PlatformConsole({
       setInviteEmail("");
       setStatus(
         json.setPasswordPath
-          ? `Invite queued. Set-password path: ${json.setPasswordPath}`
-          : "Invite queued on email outbox (drain via /api/jobs/drain-outbox).",
+          ? t("inviteQueuedPath", { path: json.setPasswordPath })
+          : t("inviteQueued"),
       );
     } catch (err) {
       setError((err as Error).message);
@@ -208,20 +312,28 @@ export function PlatformConsole({
     }
   }
 
+  function statusOptionLabel(opt: PlatformStatusFilter) {
+    if (opt === "all") return t("statusAll");
+    if (opt === "trial") return t("filterTrial");
+    if (opt === "active") return t("filterActive");
+    if (opt === "suspended") return t("filterSuspended");
+    return t("filterAccessDenied");
+  }
+
   return (
     <div className={styles.layout}>
       <div className={styles.toolbar}>
         <div className={styles.fieldGrow}>
-          <label htmlFor="platform-query">Search</label>
+          <label htmlFor="platform-query">{t("search")}</label>
           <input
             id="platform-query"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Name or slug"
+            placeholder={t("searchPlaceholder")}
           />
         </div>
         <div className={styles.field}>
-          <label htmlFor="platform-status">Status</label>
+          <label htmlFor="platform-status">{t("statusFilter")}</label>
           <select
             id="platform-status"
             value={statusFilter}
@@ -231,7 +343,7 @@ export function PlatformConsole({
           >
             {STATUS_OPTIONS.map((opt) => (
               <option key={opt} value={opt}>
-                {opt}
+                {statusOptionLabel(opt)}
               </option>
             ))}
           </select>
@@ -244,11 +356,12 @@ export function PlatformConsole({
             <table className={styles.table}>
               <thead>
                 <tr>
-                  <th>Company</th>
-                  <th>Status</th>
-                  <th>Trial ends</th>
-                  <th>Paid until</th>
-                  <th>New bookings</th>
+                  <th>{t("colCompany")}</th>
+                  <th>{t("colStatus")}</th>
+                  <th>{t("colCompanyActive")}</th>
+                  <th>{t("colTrialEnds")}</th>
+                  <th>{t("colPaidUntil")}</th>
+                  <th>{t("colNewBookings")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -265,18 +378,23 @@ export function PlatformConsole({
                       <div className={styles.muted}>/{row.company.slug}</div>
                     </td>
                     <td>
-                      <span className={badgeClass(row.subscription.status)}>
+                      <span className={badgeClass(row)}>
                         {row.copy.statusLabel}
                       </span>
+                    </td>
+                    <td>
+                      {row.company.isActive
+                        ? tCommon("active")
+                        : tCommon("inactive")}
                     </td>
                     <td>{ymd(row.subscription.trialEndsAt)}</td>
                     <td>{ymd(row.subscription.currentPeriodEnd)}</td>
                     <td>
                       {row.acceptsNewBookings ? (
-                        "Allowed"
+                        t("bookingsAllowed")
                       ) : (
                         <span title={row.bookingBlockMessage ?? undefined}>
-                          Blocked
+                          {t("bookingsBlocked")}
                         </span>
                       )}
                     </td>
@@ -287,12 +405,12 @@ export function PlatformConsole({
           </div>
 
           <section className={styles.panel}>
-            <h2>Create company</h2>
+            <h2>{t("createTitle")}</h2>
             <p className={styles.muted}>
-              Starts a locked <strong>18-day trial</strong>. No card / Stripe.
+              {t("createHint", { days: TRIAL_DAYS })}
             </p>
             <div className={styles.field}>
-              <label htmlFor="new-name">Name</label>
+              <label htmlFor="new-name">{t("name")}</label>
               <input
                 id="new-name"
                 value={newName}
@@ -300,13 +418,36 @@ export function PlatformConsole({
               />
             </div>
             <div className={styles.field}>
-              <label htmlFor="new-slug">Slug</label>
+              <label htmlFor="new-slug">{t("slug")}</label>
               <input
                 id="new-slug"
                 value={newSlug}
                 onChange={(e) => setNewSlug(e.target.value)}
-                placeholder="acme-studio"
+                placeholder={t("slugPlaceholder")}
               />
+            </div>
+            <div className={styles.field}>
+              <label htmlFor="new-description">{t("description")}</label>
+              <textarea
+                id="new-description"
+                rows={2}
+                value={newDescription}
+                onChange={(e) => setNewDescription(e.target.value)}
+              />
+            </div>
+            <div className={styles.field}>
+              <label htmlFor="new-locale">{t("locale")}</label>
+              <select
+                id="new-locale"
+                value={newLocale}
+                onChange={(e) => setNewLocale(e.target.value as Locale)}
+              >
+                {locales.map((loc) => (
+                  <option key={loc} value={loc}>
+                    {localeLabels[loc]}
+                  </option>
+                ))}
+              </select>
             </div>
             <div className={styles.actions}>
               <button
@@ -315,7 +456,7 @@ export function PlatformConsole({
                 disabled={busy || !newName.trim() || !newSlug.trim()}
                 onClick={() => void createCompany()}
               >
-                Create + start trial
+                {t("createAction")}
               </button>
             </div>
           </section>
@@ -323,7 +464,7 @@ export function PlatformConsole({
 
         <div className={styles.layout}>
           <section className={styles.panel}>
-            <h2>Company detail</h2>
+            <h2>{t("detailTitle")}</h2>
             {selected ? (
               <>
                 <div>
@@ -335,9 +476,14 @@ export function PlatformConsole({
                       : ""}
                   </p>
                 </div>
-                <span className={badgeClass(selected.subscription.status)}>
+                <span className={badgeClass(selected)}>
                   {selected.copy.statusLabel} · {selected.subscription.plan}
                 </span>
+                <p className={styles.muted}>
+                  {selected.company.isActive
+                    ? t("companyActive")
+                    : t("companyInactive")}
+                </p>
                 <div className={styles.callout}>
                   <strong>Company-facing copy</strong>
                   <div>{selected.copy.companyFacingMessage}</div>
@@ -345,14 +491,88 @@ export function PlatformConsole({
                 </div>
                 {!selected.acceptsNewBookings ? (
                   <p className={styles.error}>
-                    New bookings blocked: {selected.bookingBlockMessage}
+                    {t("newBookingsBlocked", {
+                      message: selected.bookingBlockMessage ?? "",
+                    })}
                   </p>
                 ) : (
-                  <p className={styles.status}>New bookings allowed.</p>
+                  <p className={styles.status}>{t("newBookingsAllowed")}</p>
                 )}
 
+                <h3>{t("editTitle")}</h3>
                 <div className={styles.field}>
-                  <label htmlFor="end-date">Set / extend end date (manual billing)</label>
+                  <label htmlFor="edit-name">{t("name")}</label>
+                  <input
+                    id="edit-name"
+                    value={editName}
+                    onChange={(e) => setEditName(e.target.value)}
+                  />
+                </div>
+                <div className={styles.field}>
+                  <label htmlFor="edit-slug">{t("slug")}</label>
+                  <input
+                    id="edit-slug"
+                    value={editSlug}
+                    onChange={(e) => setEditSlug(e.target.value)}
+                  />
+                </div>
+                <div className={styles.field}>
+                  <label htmlFor="edit-description">{t("description")}</label>
+                  <textarea
+                    id="edit-description"
+                    rows={2}
+                    value={editDescription}
+                    onChange={(e) => setEditDescription(e.target.value)}
+                  />
+                </div>
+                <div className={styles.field}>
+                  <label htmlFor="edit-locale">{t("locale")}</label>
+                  <select
+                    id="edit-locale"
+                    value={editLocale}
+                    onChange={(e) => setEditLocale(e.target.value as Locale)}
+                  >
+                    {locales.map((loc) => (
+                      <option key={loc} value={loc}>
+                        {localeLabels[loc]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className={styles.actions}>
+                  <button
+                    type="button"
+                    className={styles.button}
+                    disabled={
+                      busy || !editName.trim() || !editSlug.trim()
+                    }
+                    onClick={() => void saveCompanyEdit()}
+                  >
+                    {t("saveEdit")}
+                  </button>
+                  {selected.company.isActive ? (
+                    <button
+                      type="button"
+                      className={styles.buttonDanger}
+                      disabled={busy}
+                      onClick={() => void setCompanyActive(false)}
+                    >
+                      {t("deactivate")}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className={styles.buttonSecondary}
+                      disabled={busy}
+                      onClick={() => void setCompanyActive(true)}
+                    >
+                      {t("reactivate")}
+                    </button>
+                  )}
+                </div>
+
+                <div className={styles.field}>
+                  <label htmlFor="end-date">{t("endDate")}</label>
                   <input
                     id="end-date"
                     type="date"
@@ -372,18 +592,18 @@ export function PlatformConsole({
                       })
                     }
                   >
-                    Mark paid + set end date
+                    {t("markPaid")}
                   </button>
                 </div>
 
                 <div className={styles.field}>
-                  <label htmlFor="reason">Suspend / access-denied reason</label>
+                  <label htmlFor="reason">{t("reason")}</label>
                   <textarea
                     id="reason"
                     rows={3}
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
-                    placeholder="Shown when new bookings are blocked"
+                    placeholder={t("reasonPlaceholder")}
                   />
                 </div>
                 <div className={styles.actions}>
@@ -395,7 +615,7 @@ export function PlatformConsole({
                       void patchSubscription("suspend", { reason })
                     }
                   >
-                    Suspend
+                    {t("suspend")}
                   </button>
                   <button
                     type="button"
@@ -405,7 +625,7 @@ export function PlatformConsole({
                       void patchSubscription("access_deny", { reason })
                     }
                   >
-                    Access deny
+                    {t("accessDeny")}
                   </button>
                   <button
                     type="button"
@@ -419,23 +639,20 @@ export function PlatformConsole({
                       })
                     }
                   >
-                    Reactivate
+                    {t("reactivateSub")}
                   </button>
                 </div>
               </>
             ) : (
-              <p className={styles.muted}>Select a company from the table.</p>
+              <p className={styles.muted}>{t("selectHint")}</p>
             )}
           </section>
 
           <section className={styles.panel}>
-            <h2>Invites (stub)</h2>
-            <p className={styles.muted}>
-              Creates invite rows for platform/company roles. Magic-link redeem
-              still stubbed under /auth/set-password.
-            </p>
+            <h2>{t("invitesTitle")}</h2>
+            <p className={styles.muted}>{t("invitesHint")}</p>
             <div className={styles.field}>
-              <label htmlFor="invite-email">Email</label>
+              <label htmlFor="invite-email">{t("inviteEmail")}</label>
               <input
                 id="invite-email"
                 type="email"
@@ -444,7 +661,7 @@ export function PlatformConsole({
               />
             </div>
             <div className={styles.field}>
-              <label htmlFor="invite-role">Role</label>
+              <label htmlFor="invite-role">{t("inviteRole")}</label>
               <select
                 id="invite-role"
                 value={inviteRole}
@@ -464,10 +681,13 @@ export function PlatformConsole({
                 disabled={busy || !inviteEmail.trim()}
                 onClick={() => void sendInvite()}
               >
-                Create invite stub
+                {t("inviteAction")}
               </button>
             </div>
-            <ul className={styles.muted} style={{ margin: 0, paddingLeft: "1.1rem" }}>
+            <ul
+              className={styles.muted}
+              style={{ margin: 0, paddingLeft: "1.1rem" }}
+            >
               {invitations.slice(0, 8).map((inv) => (
                 <li key={inv.id}>
                   {inv.email} · {inv.role}
@@ -475,7 +695,7 @@ export function PlatformConsole({
                   {ymd(inv.expiresAt)}
                 </li>
               ))}
-              {invitations.length === 0 ? <li>No invites yet.</li> : null}
+              {invitations.length === 0 ? <li>{t("noInvites")}</li> : null}
             </ul>
           </section>
         </div>
