@@ -79,6 +79,7 @@ async function main() {
       slug: "demo-salon",
       description: "Demo booking company for product walkthroughs.",
       defaultLocale: "en",
+      isActive: true,
     })
     .onConflictDoNothing();
 

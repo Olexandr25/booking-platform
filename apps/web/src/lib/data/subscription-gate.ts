@@ -1,21 +1,37 @@
-import type { SubscriptionRecord } from "./types";
+import type { CompanyRecord, SubscriptionRecord } from "./types";
 
 export type BookingGateResult =
   | { allowed: true }
   | {
       allowed: false;
-      code: "subscription_suspended" | "subscription_access_denied";
+      code:
+        | "company_inactive"
+        | "subscription_suspended"
+        | "subscription_access_denied";
       message: string;
       status: number;
     };
 
+type CompanyActiveSlice = Pick<CompanyRecord, "isActive"> | null | undefined;
+
 /**
- * Locked rule: suspended / access_denied blocks ALL new bookings;
- * existing future bookings are kept (not cancelled here).
+ * Locked rule: inactive company OR suspended / access_denied blocks ALL new
+ * bookings; existing future bookings are kept (not cancelled here).
  */
 export function assertCanCreateBooking(
   subscription: SubscriptionRecord | null | undefined,
+  company?: CompanyActiveSlice,
 ): BookingGateResult {
+  if (company && company.isActive === false) {
+    return {
+      allowed: false,
+      code: "company_inactive",
+      message:
+        "This company is inactive. New bookings are blocked; existing appointments stay.",
+      status: 403,
+    };
+  }
+
   if (!subscription) {
     return {
       allowed: false,

@@ -17,6 +17,8 @@ export const companies = pgTable(
     slug: text("slug").notNull(),
     description: text("description"),
     defaultLocale: localeEnum("default_locale").notNull().default("en"),
+    /** Soft deactivate: inactive companies cannot take new bookings. */
+    isActive: boolean("is_active").notNull().default(true),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

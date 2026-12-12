@@ -25,6 +25,7 @@ export function createDemoBundle(): CompanyBundle {
       slug: DEMO_SLUG,
       description: "Demo booking company for product walkthroughs.",
       defaultLocale: "en",
+      isActive: true,
       createdAt: now,
       updatedAt: now,
     },

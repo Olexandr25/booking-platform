@@ -41,7 +41,7 @@ export default async function BookCompanyPage({ params, searchParams }: Props) {
     );
   }
 
-  const gate = assertCanCreateBooking(bundle.subscription);
+  const gate = assertCanCreateBooking(bundle.subscription, bundle.company);
   const consent =
     [...bundle.consentTexts].sort((a, b) =>
       b.publishedAt.localeCompare(a.publishedAt),

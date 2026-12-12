@@ -11,6 +11,8 @@ export const companySchema = z.object({
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   description: z.string().max(2000).nullable().optional(),
   defaultLocale: localeSchema.default("en"),
+  /** Soft deactivate flag — inactive companies cannot take new bookings. */
+  isActive: z.boolean().default(true),
   createdAt: z.coerce.date(),
   updatedAt: z.coerce.date(),
 });
